@@ -37,9 +37,11 @@ body {
 
 .nav_items {
     flex: 1;
-    list-style-type: none;
+    /* list-style-type: none; */
     padding-top: 20px;
-    padding-bottom: 20px;
+    justify-content: center;
+    text-align: center;
+    padding-bottom: 55px;
     display: flex;
     flex-direction: column;
     /* text-align: center; */
@@ -73,11 +75,13 @@ body {
     font-size: 20px;
 }
 
-.header li {
-    text-align: center;
+.header_item1 {
+    position:absolute;
+    text-align: left;
     margin-top: 15px;
-    padding-top: 5%;
-    padding-bottom: 5%;
+    padding-top: 10px;
+    padding-bottom: 25px;
+    /* margin-right: 100px; */
     /* margin-bottom: 30px; */
     align-content: center;
     width: 100px;
@@ -85,8 +89,36 @@ body {
     /* background-size: 50px 5px; */
     background-color: #212529;
     color: white;
-    margin-left: 10px;
-    text-align: center;
+    margin-left: 55px;
+    list-style: none;
+}
+
+/* .header_item1 {
+    margin-left: 25px;
+    list-style: none;
+} */
+
+.header_item2 {
+    position: absolute;
+    grid-area: header;
+    margin-left: 1500px;
+    margin-top: 7px;
+    /* margin-bottom: 12px; */
+    /* text-align: right; */
+    font-size: 11px;
+    /* margin-top: 15px;
+    padding-top: 10px;
+    padding-bottom: 25px; */
+    /* margin-right: 100px; */
+    /* margin-bottom: 30px; */
+    align-content: right;
+    width: 100px;
+    height: 10px;
+    /* background-size: 50px 5px; */
+    background-color: #212529;
+    color: white;
+    /* margin-left: 55px; */
+    list-style: none;
 }
 
 .main {
