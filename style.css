@@ -37,6 +37,7 @@ body {
 
 .nav_items {
     flex: 1;
+    border-radius: 5px;
     /* margin-top: 10px; */
     /* list-style-type: none; */
     /* padding-top: 20px; */
@@ -59,6 +60,7 @@ body {
     /* margin-bottom: 100px; */
     /* position: absolute; */
     text-align: center;
+    border-radius: 5px;
     /* padding-bottom: 13px; */
     /* margin-bottom: 12px; */
     align-content: center;
@@ -72,6 +74,7 @@ body {
 
 .header {
     grid-area: header;
+    /* border-radius: 5px; */
     height: 80px;
     width: 1750px;
     background-color: #229e99;
@@ -87,7 +90,7 @@ body {
     padding-top: 10px;
     padding-bottom: 25px;
     /* margin-right: 100px; */
-    /* margin-bottom: 30px; */
+    margin-bottom: 30px;
     align-content: center;
     width: 100px;
     height: 10px;
@@ -131,11 +134,12 @@ body {
 
 .main {
     grid-area: main;
+    position: relative;
     /* position: absolute; */
     background-color: white;
     text-align: center;
     /* padding-bottom: 700px; */
-    padding-right: 100px;
+    margin-right: 100px;
     /* margin-top: 80px; */
 }
 
@@ -147,7 +151,7 @@ body {
 } */
 
 .main pre {
-    padding-right: 100px;
+    margin-right: 100px;
     /* margin-bottom: 7000px; */
     /* margin-top: 80px; */
     /* text-align: center; */
@@ -163,11 +167,65 @@ body {
     /* align-self: center; */
     margin-left: 800px;
     display: flex;
+    width: 40px;
+    height: 40px;
     /* align-items: center; */
 }
 
-.li_logo img {
+/* .li_logo {
     width: 40px;
     height: 40px;
-    /* max-height: 80px; */
+    max-height: 80px;
+} */
+
+.basic_stats img {
+    width: 40px;
+    height: 40px;
+    margin-left: 5px;
+}
+
+/* .companies p {
+    position: relative;
+
+} */
+
+.companies {
+    background-color: white;
+    border: 1px solid black;
+    border-radius: 5px;
+    /* flex: 1; */
+    /* display: flex; */
+    /* align-self: center; */
+    /* align-items: right; */
+}
+
+.basic_stats {
+    margin-right: 70px;
+    display: inline-flex;
+    /* border-radius: 10px; */
+    justify-content: space-between;
+    gap: 55px;
+    /* align-items: left; */
+    /* max-width: 100px; */
+    flex: 1;
+    /* align-items: center; */
+}
+
+.basic_stats div {
+    position: relative;
+    max-height: 100px;
+    /* margin-top: 100px; */
+    /* height: 100px; */
+    width: 150px;
+    /* align-items: center; */
+    text-align:center;
+}
+
+.highlights li {
+    /* margin-right: 100px; */
+    /* list-style:circle; */
+    list-style-type: circle;
+    display: table-row-group;
+    text-align: left;
+    /* align-content: left; */
 }
