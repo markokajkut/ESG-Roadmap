@@ -1,3 +1,14 @@
+/* @media print {
+    a::after {
+        content: " (" attr(href) ") ";
+      }
+
+    @page {
+    margin: 0;    
+    /* size: A4 landscape; */
+    /* } */
+    
+
 * {
     padding: 0;
     margin: 0;
@@ -8,25 +19,6 @@ body {
     height: 100vh;
 }
 
-@media print {
-    a::after {
-      content: " (" attr(href) ") ";
-    }
-pre {
-    white-space: pre-wrap;
-}
-@page {
-    margin: 0.95in;
-    size: a4 landscape;
-    }
-    }
-/* @page :first {
-    @top-right {
-    content: "";
-    }
-} */
-
-
 .container {
     height: 100%;
     display: grid;
@@ -34,6 +26,8 @@ pre {
         "header header"
         "nav main"
         "nav footer";
+    /* grid-template-columns: 1fr; */
+    /* grid-template-rows: auto; */
     grid-template-columns: 200px 1fr;
     grid-template-rows: 80px 1fr 80px;
 }
@@ -367,3 +361,4 @@ pre {
 /* .highlights li {
     color: black;
 } */
+/* } */
