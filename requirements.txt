@@ -4,3 +4,5 @@ pandas==1.5.2
 plotly==5.18.0
 requests==2.31.0
 weasyprint
+pymysql==1.1.0
+nbformat==5.10.3
