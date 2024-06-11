@@ -12,7 +12,6 @@ pwd = os.getenv("PASSWORD")
 db_view = os.getenv("DB_VIEW")
 
 def load_data():
-    
     #Connect to mysql
     cnx = create_engine("mysql+pymysql://{user}:{pw}@{host}/{db}".format(host=hostname, db=dbname, user=uname, pw=pwd))
     conn = cnx.connect()
@@ -21,7 +20,9 @@ def load_data():
     query = f"SELECT * FROM `{db_view}`;"
     df = pd.read_sql_query(query, cnx)
     #df.to_csv("data.csv")
-    return df
+    return df        
+
+
 
 # DATUM
             # donja_datum = None
