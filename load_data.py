@@ -22,6 +22,25 @@ def load_data():
     #df.to_csv("data.csv")
     return df        
 
+def get_basic_stats():
+    #Connect to mysql
+    cnx = create_engine("mysql+pymysql://{user}:{pw}@{host}/{db}".format(host=hostname, db=dbname, user=uname, pw=pwd))
+    conn = cnx.connect()
+
+    #Get the data
+    query = f"""
+    SELECT
+        (SELECT COUNT(DISTINCT `sector name #1 (NAICS)`) FROM `{db_view}` WHERE `sector name #1 (NAICS)` IS NOT NULL) AS sector_count,
+        (SELECT COUNT(DISTINCT `Country`) FROM `{db_view}` WHERE `Country` IS NOT NULL) AS country_count,
+        (SELECT COUNT(DISTINCT `Company`) FROM `{db_view}` WHERE `Company` IS NOT NULL) AS company_count;
+    """
+    df = pd.read_sql_query(query, cnx)
+    
+    sector_count = df.sector_count.values[0]
+    country_count = df.country_count.values[0]
+    company_count = df.company_count.values[0]
+    
+    return sector_count, country_count, company_count
 
 
 # DATUM
