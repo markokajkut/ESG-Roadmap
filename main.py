@@ -6,11 +6,22 @@ import streamlit.components.v1 as components
 from datetime import datetime
 from load_data import load_data, get_basic_stats
 from helpers import add_logo
+from pathlib import Path
 
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(current_dir)
+
+# current_dir = os.path.dirname(os.path.abspath(__file__))
+# parent_dir = os.path.dirname(current_dir)
+# img_dir = os.path.join(current_dir, 'img')
+# navigation_dir = os.path.join(current_dir, 'navigation')
+
+
+# Get the path of the current Python file
+current_file_path = Path(__file__)
+# Get the parent directory of the current file
+current_dir = current_file_path.parent
 img_dir = os.path.join(current_dir, 'img')
+
 
 
 @st.experimental_fragment(run_every="1d")
@@ -24,16 +35,12 @@ def data_loading():
         country_count = df.Country.nunique()
         sector_count = df["sector name #1 (NAICS)"].nunique()      
         
-        return df, company_count, country_count, sector_count
-
-def main():
-
-    st.set_page_config(
-        page_title="ESG Roadmap Report Generator",
-        page_icon="📋",
-        layout="wide"
-    )
-
+    return df, company_count, country_count, sector_count
+    
+def page_content():
+    
+    add_logo(img_dir)
+        
     sector_count_init, country_count_init, company_count_init = get_basic_stats()
 
     if "sector_count" not in st.session_state:
@@ -42,20 +49,20 @@ def main():
         st.session_state.country_count = country_count_init
     if "company_count" not in st.session_state:
         st.session_state.company_count = company_count_init
-    
-    add_logo(img_dir)
-
+        
+        
+    st.write(st.session_state)
     st.html(
         """
-        <h1 style="text-align: center;">
+        <h2 style="text-align: center; font-size: 30px;">
             ESG Roadmap Report Generator
-        </h1>
+        </h2>
         """
     )
 
     st.html(
         """
-        <h2 style="text-align: center;">
+        <h2 style="text-align: center; font-size: 25px">
             Manufacturing Sector
         </h2>
         """
@@ -142,13 +149,8 @@ def main():
                 </div>
                 '''
             )
-        
-        st.write("")
-        st.write("")
-        st.write("")
-        st.write("")
-        st.write("")
-        
+
+       
         st.divider()
         
         with open(os.path.join(img_dir, "li_logo.png"), "rb") as img_file_1, open(os.path.join(img_dir, "website_img.jpg"), "rb") as img_file_2:
@@ -164,7 +166,7 @@ def main():
                         </a>
                     </div>
                     <div style="margin-left: 40px;">
-                        <a href="www.esgroadmap.com">
+                        <a href="https://www.esgroadmap.com">
                             <img src="data:image/jpeg;base64,{base64_string_2}" style="width: 50px; height: 50px;">
                         </a>
                     </div>
@@ -236,7 +238,29 @@ def main():
             </div>
             '''
         )
-        
+    
+
+def main():
+    
+    st.set_page_config(
+        page_title="Home",
+        page_icon=":material/home:",
+        layout="wide"
+    )
+    
+    pages = {
+        "": [st.Page(page_content, title="Home", default=True, icon=":material/home:")],
+        "Overview": [
+            st.Page(current_dir / "navigation/overview.py", title="Overview", icon=":material/data_thresholding:"),
+            st.Page(current_dir / "navigation/water_mng.py", title="Water Management")
+        ]
+    }
+    
+    
+    pg = st.navigation(pages)
+    pg.run()
+    
+    
         
 if __name__ == "__main__":
     main()
