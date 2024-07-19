@@ -41,17 +41,16 @@ def page_content():
     
     add_logo(img_dir)
         
-    sector_count_init, country_count_init, company_count_init = get_basic_stats()
+    sector_count, country_count, company_count = get_basic_stats()
 
     if "sector_count" not in st.session_state:
-        st.session_state.sector_count = sector_count_init
+        st.session_state.sector_count = sector_count
     if "country_count" not in st.session_state:
-        st.session_state.country_count = country_count_init
+        st.session_state.country_count = country_count
     if "company_count" not in st.session_state:
-        st.session_state.company_count = company_count_init
+        st.session_state.company_count = company_count
         
-        
-    st.write(st.session_state)
+    
     st.html(
         """
         <h2 style="text-align: center; font-size: 30px;">
@@ -85,14 +84,14 @@ def page_content():
         
         now = datetime.now().strftime("%B %d, %Y")
         st.markdown(f"Today's Date: **{now}**")
-        update_data_button = st.button("Update the Data")
-        if update_data_button:
+        # update_data_button = st.button("Update the Data")
+        # if update_data_button:
             
-            df, company_count, country_count, sector_count = data_loading()
+        #     df, company_count, country_count, sector_count = data_loading()
             
-            st.session_state.sector_count = sector_count
-            st.session_state.country_count = country_count
-            st.session_state.company_count = company_count
+        #     st.session_state.sector_count = sector_count
+        #     st.session_state.country_count = country_count
+        #     st.session_state.company_count = company_count
         
         st.divider()
         
