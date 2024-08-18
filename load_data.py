@@ -15,17 +15,25 @@ uname = os.getenv("USER_NAME")
 pwd = os.getenv("PASSWORD")
 db_view = os.getenv("DB_VIEW")
 
-def load_data():
+def load_all_data():
     
     db_view = st.secrets['connections']['mysql']['db_view']
     # Initialize connection.
     conn = st.connection('mysql', type='sql')
 
     # Perform query.
-    df = conn.query(f"SELECT * FROM `{db_view}`;", ttl="1d")
+    df = conn.query(f"SELECT * FROM `{db_view}`;", ttl="1d", show_spinner=False)
     #df.to_csv("data.csv")
     
-    return df        
+    return df
+
+def process_df(df):
+    df = df.dropna()
+    df.loc[:, 'SentenceTargetYear'] = df['SentenceTargetYear'].apply(literal_eval)
+    df = df.explode('SentenceTargetYear')
+    df = df[df['SentenceTargetYear'].astype(str).str.len() == 4].reset_index(drop=True)
+    
+    return df
 
 def get_basic_stats():
     

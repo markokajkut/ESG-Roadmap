@@ -4,7 +4,7 @@ import time
 import streamlit as st
 import streamlit.components.v1 as components
 from datetime import datetime
-from load_data import load_data, get_basic_stats
+from load_data import get_basic_stats
 from helpers import add_logo
 from pathlib import Path
 
@@ -22,20 +22,6 @@ current_file_path = Path(__file__)
 current_dir = current_file_path.parent
 img_dir = os.path.join(current_dir, 'img')
 
-
-
-@st.experimental_fragment(run_every="1d")
-def data_loading():
-    with st.status("Fetching New Data...") as status:
-        df = load_data()
-        time.sleep(1)
-        status.update(label="Data Updated!", state="complete")
-        
-        company_count = df.Company.nunique()
-        country_count = df.Country.nunique()
-        sector_count = df["sector name #1 (NAICS)"].nunique()      
-        
-    return df, company_count, country_count, sector_count
     
 def page_content():
     
@@ -254,7 +240,6 @@ def main():
             st.Page(current_dir / "navigation/water_mng.py", title="Water Management")
         ]
     }
-    
     
     pg = st.navigation(pages)
     pg.run()
