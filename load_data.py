@@ -28,11 +28,16 @@ def load_all_data():
     return df
 
 def process_df(df):
-    df = df.dropna()
+    for col in df.columns:
+        if col.startswith("sentence-"):
+            df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")
+    df = df.dropna(how='all')
+    df['SentenceTargetYear'] = df['SentenceTargetYear'].fillna("[]")
     df.loc[:, 'SentenceTargetYear'] = df['SentenceTargetYear'].apply(literal_eval)
     df = df.explode('SentenceTargetYear')
     df = df[df['SentenceTargetYear'].astype(str).str.len() == 4].reset_index(drop=True)
-    
+    df = df.drop_duplicates().reset_index(drop=True)
+
     return df
 
 def get_basic_stats():
@@ -59,29 +64,114 @@ def get_basic_stats():
     
     return sector_count, country_count, company_count
 
+
 def get_year_df():
     
     db_view = st.secrets['connections']['mysql']['db_view']
+    
+    query = f"""
+    SELECT year, count, Percentage
+    FROM (
+        SELECT 
+            CAST(year AS UNSIGNED) AS year, 
+            COUNT(*) AS count, 
+            ROUND(COUNT(*) / SUM(COUNT(*)) OVER() * 100, 1) AS Percentage
+        FROM (
+            SELECT 
+                JSON_UNQUOTE(JSON_EXTRACT(SentenceTargetYear, CONCAT('$[', n.i, ']'))) AS year
+            FROM 
+                `{db_view}`,
+                JSON_TABLE(
+                    JSON_ARRAY(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19), 
+                    '$[*]' COLUMNS (i INT PATH '$')
+                ) AS n
+            WHERE 
+                JSON_UNQUOTE(JSON_EXTRACT(SentenceTargetYear, CONCAT('$[', n.i, ']'))) IS NOT NULL
+                AND LENGTH(JSON_UNQUOTE(JSON_EXTRACT(SentenceTargetYear, CONCAT('$[', n.i, ']')))) = 4
+        ) AS exploded_years
+        WHERE 
+            CAST(year AS UNSIGNED) > YEAR(CURDATE())
+        GROUP BY year
+    ) AS subquery
+    WHERE Percentage > 0
+    ORDER BY year DESC;
+    """
+    
     # Initialize connection.
     conn = st.connection('mysql', type='sql')
     # Perform query.
-    df = conn.query(f"SELECT `SentenceTargetYear` FROM `{db_view}`;", ttl="1d")
-    #df.to_csv("data.csv")
-    
-    df = df.dropna()
-    df.loc[:, 'SentenceTargetYear'] = df['SentenceTargetYear'].apply(literal_eval)
-    df = df.explode('SentenceTargetYear')
-    df = df[df['SentenceTargetYear'].astype(str).str.len() == 4].reset_index(drop=True)
-    
-    year_df = pd.DataFrame(data = {'year': df.SentenceTargetYear.value_counts().index, 
-                                'count': df.SentenceTargetYear.value_counts().values})
-
-    year_df = year_df.groupby('year', as_index=False).sum().sort_values(by='year', ascending=False).reset_index(drop=True)
-    year_df['Percentage'] = round(year_df['count'] / year_df['count'].sum() * 100, 1)
-    year_df = year_df[year_df['year'] > datetime.datetime.now().year].reset_index(drop=True)
-    year_df = year_df[year_df['Percentage'] > 0].reset_index(drop=True)
-
+    year_df = conn.query(query, ttl="1d")
     return year_df
+
+
+def get_year_df_theme(theme):
+    
+    db_view = st.secrets['connections']['mysql']['db_view']
+    
+    query = f"""
+    SELECT year, count, Percentage
+    FROM (
+        SELECT 
+            CAST(year AS UNSIGNED) AS year, 
+            COUNT(*) AS count, 
+            ROUND(COUNT(*) / SUM(COUNT(*)) OVER() * 100, 1) AS Percentage
+        FROM (
+            SELECT 
+                JSON_UNQUOTE(JSON_EXTRACT(SentenceTargetYear, CONCAT('$[', n.i, ']'))) AS year
+            FROM 
+                `{db_view}`,
+                JSON_TABLE(
+                    JSON_ARRAY(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19), 
+                    '$[*]' COLUMNS (i INT PATH '$')
+                ) AS n
+            WHERE
+                CAST(`sentence-{theme}` AS CHAR) = '1'
+                AND JSON_UNQUOTE(JSON_EXTRACT(SentenceTargetYear, CONCAT('$[', n.i, ']'))) IS NOT NULL
+                AND LENGTH(JSON_UNQUOTE(JSON_EXTRACT(SentenceTargetYear, CONCAT('$[', n.i, ']')))) = 4
+        ) AS exploded_years
+        WHERE 
+            CAST(year AS UNSIGNED) > YEAR(CURDATE())
+        GROUP BY year
+    ) AS subquery
+    WHERE Percentage > 0
+    ORDER BY year DESC;
+    """
+    
+    # Initialize connection.
+    conn = st.connection('mysql', type='sql')
+    # Perform query.
+    year_df = conn.query(query, ttl="1d")
+    return year_df
+
+def get_unique_countries(theme=None):
+    
+    db_view = st.secrets['connections']['mysql']['db_view']
+    
+    if theme is None:
+        query = f"""
+        SELECT Country, COUNT(*) AS occurrences
+        FROM `{db_view}`
+        WHERE Country IS NOT NULL
+        GROUP BY Country
+        ORDER BY occurrences DESC, Country;
+        """
+    else:
+        query = f"""
+        SELECT Country, COUNT(*) AS occurrences
+        FROM `{db_view}`
+        WHERE Country IS NOT NULL AND
+            CAST(`sentence-{theme}` AS CHAR) = '1'
+        GROUP BY Country
+        ORDER BY occurrences DESC, Country;
+        """
+        
+    # Initialize connection.
+    conn = st.connection('mysql', type='sql')
+    # Perform query.
+    unique_countries = conn.query(query, ttl="1d")
+    return unique_countries
+    
+    
 
 
 # DATUM

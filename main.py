@@ -7,6 +7,7 @@ from datetime import datetime
 from load_data import get_basic_stats
 from helpers import add_logo
 from pathlib import Path
+from helpers import load_session_states
 
 
 
@@ -24,6 +25,8 @@ img_dir = os.path.join(current_dir, 'img')
 
     
 def page_content():
+    
+    load_session_states()
     
     add_logo(img_dir)
         
@@ -237,7 +240,12 @@ def main():
         "": [st.Page(page_content, title="Home", default=True, icon=":material/home:")],
         "Overview": [
             st.Page(current_dir / "navigation/overview.py", title="Overview", icon=":material/data_thresholding:"),
-            st.Page(current_dir / "navigation/water_mng.py", title="Water Management")
+            st.Page(current_dir / "navigation/carbon.py", title="Carbon Emissions", icon=":material/factory:"),
+            st.Page(current_dir / "navigation/renewables.py", title="Renewables", icon=":material/autorenew:"),
+            st.Page(current_dir / "navigation/suppliers.py", title="Supply Chain", icon=":material/local_shipping:"),
+            st.Page(current_dir / "navigation/water.py", title="Water Management", icon=":material/water_drop:"),
+            st.Page(current_dir / "navigation/waste.py", title="Waste Management", icon=":material/delete:"),
+            st.Page(current_dir / "navigation/gender.py", title="Gender Equality", icon=":material/wc:")
         ]
     }
     
