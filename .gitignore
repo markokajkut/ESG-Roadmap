@@ -1,5 +1,9 @@
 __pycache__
+.streamlit
 arthur
 arthur_win
+.env
+ESGRoadmap-Manufacturing-Sector-report-2023.pdf
+reporting.ipynb
 index.html
 style.css

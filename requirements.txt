@@ -1,9 +1,10 @@
-SQLAlchemy==1.4.49
+streamlit==1.40.1
 numpy==1.24.1
-pandas==1.5.2
-plotly==5.18.0
-requests==2.31.0
-weasyprint
-pymysql==1.1.0
-nbformat==5.10.3
+pandas==2.2.2
+plotly==5.22.0
+PyMySQL==1.1.1
+mysqlclient==2.2.4
+SQLAlchemy==2.0.30
 python-dotenv==1.0.1
+fpdf2==2.8.1
+kaleido==0.2.1

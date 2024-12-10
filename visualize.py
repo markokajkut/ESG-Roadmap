@@ -1,11 +1,7 @@
-import math
 import plotly.graph_objects as go
 import plotly.io as pio
 import pandas as pd
 import numpy as np
-from plotly.subplots import make_subplots
-
-import streamlit as st
 
 bar_colors = {
     'Carbon': 'rgba(0, 0, 0, 0.3)', 
@@ -16,7 +12,7 @@ bar_colors = {
     'Gender': 'rgba(235, 7, 0, 0.55)'
 }
 
-def bar_plot(df, plot_title, x_font, max_y, font_style, box_format, bar_colors):
+def bar_plot(df, plot_title, font_style, box_format, bar_colors):
 
     pio.templates.default = "plotly"
 
@@ -77,7 +73,7 @@ def bar_plot(df, plot_title, x_font, max_y, font_style, box_format, bar_colors):
                 ),
                 align="center",
                 showarrow=False,
-                yshift=25 if df.iloc[1, i]>10 else 40,
+                yshift=25,
                 opacity=1,
             )
         )
@@ -85,7 +81,7 @@ def bar_plot(df, plot_title, x_font, max_y, font_style, box_format, bar_colors):
         annotations2.append(
             dict(
                 x=df.columns[i],
-                y=max_y/100 if df.iloc[1, i]>10 else max_y/60+df.iloc[0, i],
+                y=0 if df.iloc[1, i]>0.25*df.iloc[1, :].max() else -2,
                 xref="x",
                 yref="y2",
                 text=f'<b>{int(df.iloc[0, i])}</b>',
@@ -111,7 +107,7 @@ def bar_plot(df, plot_title, x_font, max_y, font_style, box_format, bar_colors):
         xaxis=dict(
             tickfont=dict(
                 family=font_style,
-                size=x_font
+                size=16
             ),
             tickmode="array",
             tickvals=df.columns,
@@ -123,9 +119,10 @@ def bar_plot(df, plot_title, x_font, max_y, font_style, box_format, bar_colors):
         yaxis=dict(
             showgrid=False,
             side="left",
-            scaleratio=0.01,
-            range=[0, df.iloc[1, :].max()+20],
-            tickvals=list(range(0, math.floor(df.iloc[1, :].max()/10)*10, 5)),
+            scaleratio=1,
+            rangemode="nonnegative",
+            tickmode='auto',
+            nticks=5,
             ticksuffix="%",
             tickfont=dict(
                 family=font_style,
@@ -137,7 +134,9 @@ def bar_plot(df, plot_title, x_font, max_y, font_style, box_format, bar_colors):
             side="right",
             showgrid=False,
             zeroline=False,
-            range=[0, max_y],
+            rangemode="nonnegative",
+            tickmode='auto',
+            nticks=5,
             tickfont=dict(
                 family=font_style,
                 size=14
@@ -149,7 +148,7 @@ def bar_plot(df, plot_title, x_font, max_y, font_style, box_format, bar_colors):
 
     return fig
 
-def bar_plot_2(df, plot_title, min_percentage, max_percentage, x_font, max_y, font_style, box_format):
+def bar_plot_2(df, plot_title, x_font, font_style, box_format):
 
     pio.templates.default = "plotly"
 
@@ -219,13 +218,13 @@ def bar_plot_2(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
         annotations2.append(
             dict(
                 x=df.columns[i],
-                y=df.iloc[1, i] - df.iloc[1, i]*0.9,
+                y=0 if df.iloc[1, i]>0.25*df.iloc[1, :].max() else -2,
                 xref="x",
                 yref="y2",
                 text=f'<b>{int(df.iloc[0, i])}</b>',
                 font=dict(
                     family=font_style,
-                    size=18
+                    size=16
                 ),
                 yanchor='bottom',
                 showarrow=False,
@@ -257,8 +256,10 @@ def bar_plot_2(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
         yaxis=dict(
             showgrid=False,
             side="left",
-            scaleratio=0.01,
-            range=[min_percentage, max_percentage],
+            scaleratio=1,
+            rangemode="nonnegative",
+            tickmode='auto',
+            nticks=5,
             ticksuffix="%",
             tickfont=dict(
                 family=font_style,
@@ -270,7 +271,9 @@ def bar_plot_2(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
             side="right",
             showgrid=False,
             zeroline=False,
-            range=[0, max_y],
+            rangemode="nonnegative",
+            tickmode='auto',
+            nticks=5,
             tickfont=dict(
                 family=font_style,
                 size=14
@@ -282,7 +285,7 @@ def bar_plot_2(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
 
     return fig
 
-def bar_plot_3(df, plot_title, min_percentage, max_percentage, x_font, max_y, font_style, box_format, bar_colors):
+def bar_plot_3(df, plot_title, font_style, box_format, bar_colors):
 
     pio.templates.default = "plotly"
 
@@ -302,19 +305,6 @@ def bar_plot_3(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
             )
         )
 
-        fig.add_trace(
-            go.Bar(
-                x=[df.columns[i]], 
-                y=[df.iloc[0, i]], 
-                name='Values',
-                marker=dict(color=bar_colors[df.columns[i]],
-                            line=dict(color='rgba(0, 0, 0, 0.7)', width=1)),
-                yaxis='y2',
-                opacity=0,
-                width=0.1
-            )
-        )
-
     fig.add_trace(
         go.Scatter(
             x=df.columns,
@@ -322,12 +312,12 @@ def bar_plot_3(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
             mode='markers+lines',
             marker=dict(color='rgba(211, 211, 211, 1)', size=11, line_width=2),
             line=dict(color='rgba(30, 30, 30, 0.8)', width=2),
-            yaxis="y1",
+            yaxis="y",
+            hoverinfo="skip"
         )
     )
 
     annotations1 = []
-    annotations2 = []
     for i in range(len(df.columns)):
 
         annotations1.append(
@@ -360,7 +350,7 @@ def bar_plot_3(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
         xaxis=dict(
             tickfont=dict(
                 family=font_style,
-                size=x_font
+                size=16
             ),
             tickmode="array",
             tickvals=df.columns,
@@ -370,30 +360,20 @@ def bar_plot_3(df, plot_title, min_percentage, max_percentage, x_font, max_y, fo
             ticklen=33,
         ),
         yaxis=dict(
-            showgrid=False,
             side="left",
-            scaleratio=0.01,
-            range=[min_percentage, max_percentage],
+            showgrid=False,
+            zeroline=False,
+            rangemode="nonnegative",
+            tickmode='auto',
+            nticks=5,
             ticksuffix="%",
             tickfont=dict(
                 family=font_style,
                 size=14
             )
         ),
-        yaxis2=dict(
-            overlaying="y",
-            showticklabels=False,
-            side="right",
-            showgrid=False,
-            zeroline=False,
-            range=[0, max_y],
-            tickfont=dict(
-                family=font_style,
-                size=14
-            )
-        ),
         showlegend=False,
-        annotations=annotations1+annotations2
+        annotations=annotations1
     )
 
     return fig
@@ -445,7 +425,6 @@ def plot_years(df, theme, font_style):
                 )
             )
     else:
-        #df.sort_values(by="Percentage", ascending=False).head(int(round(len(df)/5)))
         for _, row in df[df['Percentage'] > 1.5*df['Percentage'].mean()].iterrows():
 
             annotations1.append(
@@ -668,16 +647,12 @@ def overview_plot_1(df):
         }
     )
     chart_df = chart_df.sort_values(by=0, axis='columns', ascending=False)
-    
-    st.write(chart_df)
-    
-    fig = bar_plot(chart_df, "Companies with specific ESG thematic goals", 16, df.Company.nunique(), "Open Sans", "integer_ticks", bar_colors)
-    return fig.update_layout(width=1580, height=450)
+        
+    fig = bar_plot(chart_df, "Companies with specific ESG thematic goals", "Open Sans", "integer_ticks", bar_colors)
+    return fig
 
 def overview_plot_2(df):
-    
-    unique_sectors = df['sector name #1 (NAICS)'].unique()
- 
+     
     chart_data = []
     for target in ['carbon', 'renewables', 'water', 'suppliers', 'waste', 'gender']:
 
@@ -699,8 +674,8 @@ def overview_plot_2(df):
     )
     chart_df = chart_df.sort_values(by=0, axis='columns', ascending=False)
     
-    fig = bar_plot(chart_df, "Subsectors with specific ESG thematic goals", 16, len(unique_sectors), "Open Sans", "integer_ticks", bar_colors)
-    return fig.update_layout(width=1580, height=450)
+    fig = bar_plot(chart_df, "Subsectors with specific ESG thematic goals", "Open Sans", "integer_ticks", bar_colors)
+    return fig
 
 def overview_plot_3(df):
     
@@ -738,8 +713,8 @@ def overview_plot_3(df):
 
     third_chart_df = third_chart_df.sort_values(by=0, axis='columns', ascending=False)
 
-    fig = bar_plot_3(third_chart_df, "Percentage of distinct targets per theme", 0, 100, 16, len(all_targets), "Open Sans", "integer_ticks", bar_colors)
-    return fig.update_layout(width=1580, height=450)
+    fig = bar_plot_3(third_chart_df, "Percentage of distinct targets per theme", "Open Sans", "integer_ticks", bar_colors)
+    return fig
 
 def overview_plot_4(df):
     
@@ -758,11 +733,11 @@ def overview_plot_4(df):
         columns=all_targets.Company.value_counts().head(10).index.values.tolist()
     )
 
-    max_y_percent = round(chart_df.iloc[1, 0] + np.median(chart_df.iloc[1, :].values), 0)
-    max_y_values = round(chart_df.iloc[0, 0] + np.median(chart_df.iloc[0, :].values), 0)
+    # max_y_percent = round(chart_df.iloc[1, 0] + np.median(chart_df.iloc[1, :].values), 0)
+    # max_y_values = round(chart_df.iloc[0, 0] + np.median(chart_df.iloc[0, :].values), 0)
         
-    fig = bar_plot_2(chart_df, "Top 10 companies in terms of distinct targets count and %", 0, max_y_percent, 14, max_y_values, "Open Sans", "integer_ticks")
-    return fig.update_layout(width=1580, height=450)
+    fig = bar_plot_2(chart_df, "Top 10 companies in terms of distinct targets count and %", 14, "Open Sans", "integer_ticks")
+    return fig
 
 def overview_plot_5(df):
     
@@ -779,11 +754,11 @@ def overview_plot_5(df):
         columns=[col[0].strip() for col in chart_data.index.values.tolist()],
     )
 
-    max_y_percent = round(chart_df.iloc[1, 0] + np.median(chart_df.iloc[1, :].values), 0)
-    max_y_values = round(chart_df.iloc[0, 0] + np.median(chart_df.iloc[0, :].values), 0)
+    # max_y_percent = round(chart_df.iloc[1, 0] + np.median(chart_df.iloc[1, :].values), 0)
+    # max_y_values = round(chart_df.iloc[0, 0] + np.median(chart_df.iloc[0, :].values), 0)
 
-    fig = bar_plot_2(chart_df, "Top 10 subsectors in terms of distinct targets count and %", 0, max_y_percent, 12, max_y_values, "Open Sans", "integer_ticks")
-    return fig.update_layout(width=1580, height=450)
+    fig = bar_plot_2(chart_df, "Top 10 subsectors in terms of distinct targets count and %", 14, "Open Sans", "integer_ticks")
+    return fig
 
 def call_single_theme_companies_plot(df, theme):
     
@@ -795,7 +770,7 @@ def call_single_theme_companies_plot(df, theme):
     )
     
     fig = single_theme_companies_plot(theme_companies, "Open Sans", theme)
-    return fig.update_layout(width=1580, height=450)
+    return fig
     
 def call_single_theme_subsectors_plot(df, theme):
     
@@ -808,8 +783,8 @@ def call_single_theme_subsectors_plot(df, theme):
         }
     )
     
-    fig = single_theme_subsectors_plot(subsectors_df, theme, 14, "Open Sans")
-    return fig.update_layout(width=1580, height=450)
+    fig = single_theme_subsectors_plot(subsectors_df, theme, 12, "Open Sans")
+    return fig
     
     
     

@@ -1,20 +1,10 @@
 import os
 import base64
-import time
 import streamlit as st
-import streamlit.components.v1 as components
 from datetime import datetime
 from load_data import get_basic_stats
-from helpers import add_logo
+from helpers import add_logo, create_secrets_from_env, load_session_states
 from pathlib import Path
-from helpers import load_session_states
-
-
-
-# current_dir = os.path.dirname(os.path.abspath(__file__))
-# parent_dir = os.path.dirname(current_dir)
-# img_dir = os.path.join(current_dir, 'img')
-# navigation_dir = os.path.join(current_dir, 'navigation')
 
 
 # Get the path of the current Python file
@@ -26,6 +16,7 @@ img_dir = os.path.join(current_dir, 'img')
     
 def page_content():
     
+    create_secrets_from_env()
     load_session_states()
     
     add_logo(img_dir)
@@ -238,8 +229,8 @@ def main():
     
     pages = {
         "": [st.Page(page_content, title="Home", default=True, icon=":material/home:")],
-        "Overview": [
-            st.Page(current_dir / "navigation/overview.py", title="Overview", icon=":material/data_thresholding:"),
+        "ESG Overview": [st.Page(current_dir / "navigation/overview.py", title="Overview", icon=":material/data_thresholding:")],
+        "Single Themes Overview": [
             st.Page(current_dir / "navigation/carbon.py", title="Carbon Emissions", icon=":material/factory:"),
             st.Page(current_dir / "navigation/renewables.py", title="Renewables", icon=":material/autorenew:"),
             st.Page(current_dir / "navigation/suppliers.py", title="Supply Chain", icon=":material/local_shipping:"),

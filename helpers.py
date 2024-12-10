@@ -1,7 +1,9 @@
 import os
+import math
 import io
 import base64
 import streamlit as st
+from datetime import datetime
 from load_data import load_all_data, process_df, get_year_df, get_year_df_theme, get_unique_countries
 from visualize import overview_plot_1, overview_plot_2, overview_plot_3, overview_plot_4, overview_plot_5, plot_years, call_single_theme_companies_plot, call_single_theme_subsectors_plot
 
@@ -30,10 +32,36 @@ def add_logo(img_dir):
         """
     )
 
+
+def mm_to_pixels(mm_value, dpi=96):
+    """
+    Converts millimeters to pixels based on the given DPI, rounding up to the nearest whole number.
+    
+    Parameters:
+    mm_value (float): The value in millimeters to convert.
+    dpi (int): The DPI (dots per inch), default is 96 (standard screen resolution).
+    
+    Returns:
+    int: The converted value in pixels, rounded up.
+    """
+    # Conversion formula: pixels = mm * (DPI / 25.4)
+    pixels = mm_value * (dpi / 25.4)
+    
+    # Use math.ceil to round up
+    return math.ceil(pixels)
+
+def generate_report_filename():
+    # Get today's date
+    today = datetime.today()
+    
+    # Format the date as "Report_Month_Day_Year"
+    return today.strftime("Report_%b_%d_%Y")
+
 @st.cache_data
-def generate_plots_as_pngs(fig):
+def generate_plots_as_pngs(fig, scale_ratio=2):
     buffer = io.BytesIO()
-    fig.write_image(buffer, format='png')
+    #fig1 = fig.update_layout(width=756, height=189)
+    fig.write_image(buffer, format='png', width=mm_to_pixels(180)*scale_ratio, height=mm_to_pixels(50)*scale_ratio)
     buffer.seek(0)
     return buffer
 
@@ -307,3 +335,43 @@ def load_session_states():
                 generate_plots_as_pngs(plot_years(st.session_state['year_df_water'], " water", "Open Sans"))
             ),
         }
+        
+        
+def create_secrets_from_env(env_path=".env", secrets_path=".streamlit/secrets.toml"):
+    """
+    Reads environment variables from a .env file and writes them to a .streamlit/secrets.toml file
+    formatted for Streamlit apps.
+    
+    :param env_path: Path to the .env file
+    :param secrets_path: Path to the secrets.toml file to be created
+    """
+    if not os.path.exists(env_path):
+        raise FileNotFoundError(f"The .env file at {env_path} does not exist.")
+    
+    # Read the .env file and parse its contents
+    env_data = {}
+    with open(env_path, "r") as env_file:
+        for line in env_file:
+            # Ignore comments and empty lines
+            line = line.strip()
+            if line and not line.startswith("#"):
+                key, value = line.split("=", 1)
+                env_data[key.strip()] = value.strip().strip('"')
+    
+    # Map .env variables to secrets.toml structure
+    secrets_data = (
+        f'[connections.{env_data.get("DB_DIALECT")}]\n'
+        f'dialect = "{env_data.get("DB_DIALECT")}"\n'
+        f'host = "{env_data.get("HOSTNAME")}"\n'
+        f'database = "{env_data.get("DB_NAME")}"\n'
+        f'username = "{env_data.get("USER_NAME")}"\n'
+        f'password = "{env_data.get("PASSWORD")}"\n'
+        f'db_view = "{env_data.get("DB_VIEW")}"\n'
+    )
+    
+    # Ensure the .streamlit directory exists
+    os.makedirs(os.path.dirname(secrets_path), exist_ok=True)
+    
+    # Write the secrets.toml file
+    with open(secrets_path, "w") as secrets_file:
+        secrets_file.write(secrets_data)

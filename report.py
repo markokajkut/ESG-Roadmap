@@ -1,10 +1,8 @@
 import os
 import io
 import streamlit as st
-import plotly.io as pio
 from fpdf import FPDF
 from datetime import datetime
-from io import BytesIO
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 img_dir = os.path.join(current_dir, 'img')
@@ -12,8 +10,8 @@ report_dir = os.path.join(current_dir, "reports")
 
 WIDTH = 297
 HEIGHT = 210
-PLOT_WIDTH = 210
-PLOT_HEIGHT = 60
+PLOT_WIDTH = 180
+PLOT_HEIGHT = 50
 SIDEBAR_WIDTH = 32
 LOGO_WIDTH = 50
 HEADER_HEIGHT = 15
@@ -106,13 +104,10 @@ def new_page_routine(pdf, header_page1):
     )
 
 
-def generate_report(report_name):
+def generate_report():
     
-    
-    # for item in st.session_state['plots'].items():
-    #     pio
         
-    plot_items = list(st.session_state['plots'].items())
+    plot_items = st.session_state['plots']
 
     pdf = FPDF("L", "mm", "A4")
     pdf.set_margins(MARGIN, MARGIN, MARGIN)
@@ -187,17 +182,17 @@ def generate_report(report_name):
     pdf.ln(30)
     pdf.set_font(font_family, 'BU', 12)
     pdf.cell(w=LOGO_WIDTH, h=0)
-    pdf.cell(w=0, h=0, text="Highlights", align="C", new_x="LMARGIN", new_y="NEXT")
-    highlights_text=u"""
-    * 95% of listed companies in sector have carbon related goals\n
-    * Least prominent are goals relating to gender (18% of firms) and waste management (23%)\n
-    * Limited granularity of roadmap and intermediate objectives, with c. 70% of ESG goals in sector clustered in nicely rounded years, such as 2025, 2040 and 2050\n
-    * Transitioning sectors at forefront of goals: auto manufacturing (account for 8% of identified ESG goals) and refineries (7%)\n
-    * Water management a growing with theme with major manufacturing firms deploying as many as 6 distinct goals in this category
-    """
+    pdf.cell(w=0, h=10, text="Highlights", align="C", new_x="LMARGIN", new_y="NEXT")
+    highlights_text = (
+    "* 95% of listed companies in sector have carbon related goals\n"
+    "* Least prominent are goals relating to gender (18% of firms) and waste management (23%)\n"
+    "* Limited granularity of roadmap and intermediate objectives, with c. 70% of ESG goals in sector clustered in nicely rounded years, such as 2025, 2040 and 2050\n"
+    "* Transitioning sectors at forefront of goals: auto manufacturing (account for 8% of identified ESG goals) and refineries (7%)\n"
+    "* Water management a growing with theme with major manufacturing firms deploying as many as 6 distinct goals in this category"
+    )
     pdf.set_font(font_family, '', 10)
     pdf.cell(w=LOGO_WIDTH, h=0)
-    pdf.multi_cell(w=0, h=5, text=highlights_text, align="L", max_line_height=5, new_x="LMARGIN")
+    pdf.multi_cell(w=0, h=10, text=highlights_text, align="L", max_line_height=8, new_x="LMARGIN")
 
     # OVERVIEW
     
@@ -210,31 +205,17 @@ def generate_report(report_name):
 
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
-    overview_sidebar_txt = """
-    * Carbon intensive industry,
-    hence dominance of carbon
-    and renewables goals
-    * Surprisingly few
-    companies have outspoken
-    supply chain goals to help
-    meet Scope 3 reduction,
-    mostly implicit in carbon
-    goals
-    * Equally, noting historically
-    male-driven industry,
-    surprising to see few set
-    explicit gender goals
-    """
+    overview_sidebar_txt = (
+    "* Carbon intensive industry, hence dominance of carbon and renewables goals\n"
+    "* Surprisingly few companies have outspoken supply chain goals to help meet Scope 3 reduction, mostly implicit in carbon goals\n"
+    "* Equally, noting historically male-driven industry, surprising to see few set explicit gender goals"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[0][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image(BytesIO(plot_items[0][1][1]), x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_1.png'][0]/2, h=images_all['./plot_1.png'][1]/2)
-    #pdf.ln(2)
-    pdf.image(plot_items[1][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_2.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_2.png'][0]/2, h=images_all['./plot_2.png'][1]/2)
-    pdf.image(plot_items[2][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_3.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_3.png'][0]/2, h=images_all['./plot_3.png'][1]/2)
+    pdf.image(plot_items['ov_plot_1'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['ov_plot_2'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['ov_plot_3'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
     new_page_routine(pdf, "Overview")
 
@@ -245,41 +226,18 @@ def generate_report(report_name):
 
     #pdf.ln(1)
     pdf.set_font(font_family, 'I', 8)
-    overview_sidebar_txt = """
-    * About a quarter of
-    goals are backended: reflecting
-    mostly carbon
-    topics.
-    * Approximately half
-    of goals are during
-    this decade, which
-    are of course most
-    relevant given will
-    likely fall within
-    tenure of current
-    senior
-    management
-    * Transitioning
-    sectors at forefront
-    of goals, both firms
-    classified as auto
-    manufacturing (8%
-    of total goals) and
-    refineries (7% of
-    total goals
-    * NOTE:
-    In all the charts the mention of count refers to the count of targets per item , while % refers to the count of targets per certain 
-    item divided by the total sum of targets.
-    """
+    overview_sidebar_txt = (
+    "* About a quarter of goals are backended: reflecting mostly carbon topics.\n"
+    "* Approximately half of goals are during this decade, which are of course most relevant given will likely fall within tenure of current senior management\n"
+    "* Transitioning sectors at forefront of goals, both firms classified as auto manufacturing (8% of total goals) and refineries (7% of total goals)\n"
+    "* NOTE:\nIn all the charts the mention of count refers to the count of targets per item , while % refers to the count of targets per certain item divided by the total sum of targets.\n"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[3][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_4.png', x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_4.png'][0]/2, h=images_all['./plot_4.png'][1]/2)
-    pdf.image(plot_items[4][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_5.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_5.png'][0]/2, h=images_all['./plot_5.png'][1]/2)
-    pdf.image(plot_items[5][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_6.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_6.png'][0]/2, h=images_all['./plot_6.png'][1]/2)
+    pdf.image(plot_items['ov_plot_4'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['ov_plot_5'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['ov_plot_6'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
     pdf.set_xy(MARGIN+LOGO_WIDTH, 150)
     #pdf.cell(w=LOGO_WIDTH, h=0)
@@ -298,26 +256,16 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    fourth_pg_txt = """
-    Relatively backended with 70% of
-    goals in 2030 and
-    later
-    Most goals
-    communicated by
-    the oil industry,
-    under clear
-    pressure to
-    decarbonise
-    """
+    fourth_pg_txt = (
+    "Relatively backended with 70% of goals in 2030 and later\n"
+    "Most goals communicated by the oil industry, under clear pressure to decarbonise"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=fourth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[6][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_7.png', x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_7.png'][0]/2, h=images_all['./plot_7.png'][1]/2)
-    pdf.image(plot_items[7][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_8.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_8.png'][0]/2, h=images_all['./plot_8.png'][1]/2)
-    pdf.image(plot_items[8][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_9.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_9.png'][0]/2, h=images_all['./plot_9.png'][1]/2)
+    pdf.image(plot_items['carbon_plot_1'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['carbon_plot_2'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['carbon_plot_3'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
     ### RENEWABLES ###
 
@@ -330,28 +278,16 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    fifth_pg_txt = """
-    * Renewable
-    energy sourcing
-    goals relatively
-    front-ended, with
-    around 60% of
-    goals occuring by
-    2030
-
-
-    * STATS:
-    44 companies within 32 subsectors and 6 countries choose distinct targets regarding renewables
-    """
+    fifth_pg_txt = (
+    "* Renewable energy sourcing goals relatively front-ended, with around 60% of goals occuring by 2030\n"
+    "* STATS:\n44 companies within 32 subsectors and 6 countries choose distinct targets regarding renewables"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=fifth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[9][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_10.png', x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_10.png'][0]/2, h=images_all['./plot_10.png'][1]/2)
-    pdf.image(plot_items[10][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_11.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_11.png'][0]/2, h=images_all['./plot_11.png'][1]/2)
-    pdf.image(plot_items[11][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_12.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_12.png'][0]/2, h=images_all['./plot_12.png'][1]/2)
+    pdf.image(plot_items['renewables_plot_1'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['renewables_plot_2'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['renewables_plot_3'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
     ### SUPPLIERS ###
 
@@ -364,31 +300,16 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    sixth_pg_txt = """
-    * Limited adoption
-    of explicit supply
-    chain goals
-    Also no proper
-    roadmap, with
-    most firms only
-    deploying 1-2
-    goals and these
-    goals occuring in
-    2025 or 2030
-
-
-    * STATS:
-    30 companies within 23 subsectors and 5 countries choose distinct targets regarding supply chain
-    """
+    sixth_pg_txt = (
+    "* Limited adoption of explicit supply chain goals. Also no proper roadmap, with most firms only deploying 1-2 goals and these goals occuring in 2025 or 2030\n"
+    "* STATS:\n 30 companies within 23 subsectors and 5 countries choose distinct targets regarding supply chain"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=sixth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[12][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_13.png', x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_13.png'][0]/2, h=images_all['./plot_13.png'][1]/2)
-    pdf.image(plot_items[13][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_14.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_14.png'][0]/2, h=images_all['./plot_14.png'][1]/2)
-    pdf.image(plot_items[14][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_15.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_15.png'][0]/2, h=images_all['./plot_15.png'][1]/2)
+    pdf.image(plot_items['suppliers_plot_1'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['suppliers_plot_2'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['suppliers_plot_3'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
 
     ### WATER ###
@@ -402,33 +323,16 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    seventh_pg_txt = """
-    * Water is a major
-    resource in many
-    manufacturing
-    Major firms have
-    as many as 6
-    distinct goals to
-    manage their
-    water use
-    34% of goals strive
-    to make major
-    improvements by
-    2030
-
-
-    * STATS:
-    31 companies within 23 subsectors and 5 countries choose distinct targets regarding water management
-    """
+    seventh_pg_txt = (
+    "* Water is a major resource in many manufacturing. Major firms have as many as 6 distinct goals to manage their water use 34% of goals strive to make major improvements by 2030\n"
+    "* STATS:\n31 companies within 23 subsectors and 5 countries choose distinct targets regarding water management"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=seventh_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[15][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_16.png', x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_16.png'][0]/2, h=images_all['./plot_16.png'][1]/2)
-    pdf.image(plot_items[16][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_17.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_17.png'][0]/2, h=images_all['./plot_17.png'][1]/2)
-    pdf.image(plot_items[17][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_18.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_18.png'][0]/2, h=images_all['./plot_18.png'][1]/2)
+    pdf.image(plot_items['water_plot_1'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['water_plot_2'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['water_plot_3'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
 
     ### WASTE MANAGEMENT ###
@@ -442,31 +346,16 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    eigth_pg_txt = """
-    * While all
-    subsectors
-    necessarily
-    produce waste,
-    most goals
-    amongst firms with
-    consumer brand
-    recognition (eg.
-    GM, HP, 3m)
-
-
-    * STATS:
-    26 companies within 22 subsectors and 3 countries choose distinct targets regarding waste
-    management
-    """
+    eigth_pg_txt = (
+    "* While all subsectors necessarily produce waste, most goals amongst firms with consumer brand recognition (eg. GM, HP, 3m)\n"
+    "* STATS:\n26 companies within 22 subsectors and 3 countries choose distinct targets regarding waste management"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[18][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_19.png', x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_19.png'][0]/2, h=images_all['./plot_19.png'][1]/2)
-    pdf.image(plot_items[19][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_20.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_20.png'][0]/2, h=images_all['./plot_20.png'][1]/2)
-    pdf.image(plot_items[20][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_21.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_21.png'][0]/2, h=images_all['./plot_21.png'][1]/2)
+    pdf.image(plot_items['waste_plot_1'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['waste_plot_2'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['waste_plot_3'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
 
     ### GENDER ###
@@ -480,30 +369,16 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    eigth_pg_txt = """
-    * Still relatively
-    infrequently
-    applied goals
-    However,
-    somewhat more
-    urgency than
-    other themes with
-    goals all in the
-    2020s
-
-
-    * STATS:
-    20 companies within 18 subsectors and 3 countries choose distinct targets regarding gender equality
-    """
+    eigth_pg_txt = (
+    "* Still relatively infrequently applied goals. However, somewhat more urgency than other themes with goals all in the 2020s\n"
+    "* STATS:\n20 companies within 18 subsectors and 3 countries choose distinct targets regarding gender equality"
+    )
     pdf.multi_cell(w=SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.image(plot_items[21][1][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_22.png', x=MARGIN+LOGO_WIDTH-5, y=16, w=images_all['./plot_22.png'][0]/2, h=images_all['./plot_22.png'][1]/2)
-    pdf.image(plot_items[22][1][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_23.png', x=MARGIN+LOGO_WIDTH-5, y=70, w=images_all['./plot_23.png'][0]/2, h=images_all['./plot_23.png'][1]/2)
-    pdf.image(plot_items[23][1][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
-    # pdf.image('./plot_24.png', x=MARGIN+LOGO_WIDTH-5, y=122, w=images_all['./plot_24.png'][0]/2, h=images_all['./plot_24.png'][1]/2)
+    pdf.image(plot_items['gender_plot_1'][1], x=MARGIN+LOGO_WIDTH-5, y=16, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['gender_plot_2'][1], x=MARGIN+LOGO_WIDTH-5, y=70, w=PLOT_WIDTH, h=PLOT_HEIGHT)
+    pdf.image(plot_items['gender_plot_3'][1], x=MARGIN+LOGO_WIDTH-5, y=122, w=PLOT_WIDTH, h=PLOT_HEIGHT)
 
 
     ### ABOUT ###
@@ -517,45 +392,47 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    about_txt1_title = """
-    We help you assess the sustainability goals of the world's largest companies.
-    The ESGRoadmap formula:
-    """
-    about_txt1 = """
-    * Forward-looking: capturing all the ESG targets a company has announced
-    * Primary source: directly extracted from company reports and press releases
-    * Transparent: full clarity on the source of each target
-    * Holistic: incorporate all sustainability priorities, or specific themes
-    * Flexible: searchable by target, metric and target year
-    * Updated on at least a monthly basis
-    * Full access to our tools and data; no hidden license
-    """
-    about_txt2 = """
-    Our aim is to help you navigate through the maze of company ESG information. Helping you understand the core, forward-looking and quantifiable commitments companies have made. We achieve this through utilizing a combination of AI, NLP and scraping methods. ESG is ever-evolving, and so is ESGRoadmap. Our developers are continuously developing and rolling out new ESG analytical tools and data.
-    """
-    about_txt3 = """
-    We are on a mission to organise the world's sustainability commitments. A company's environmental, social and governance (ESG) strategy is of increasing importance and relevance to all of its stakeholders. Whether that's investors, suppliers, regulators, customers, employees, communities - you name it ! They all want to be informed. Analysing a company's ESG commitments is too time-consuming and complicated. The needle in a large haystack. You have to make your way through a pile of disclosure documents where targets and metrics are scattered throughout. That's why we set up ESGRoadmap - a provider of accessible sustainability-tech solutions.
-    """
+    about_txt1_title = (
+    "We help you assess the sustainability goals of the world's largest companies.\nThe ESGRoadmap formula:"
+    )
+    
+    about_txt1 = (
+    "* Forward-looking: capturing all the ESG targets a company has announced\n"
+    "* Primary source: directly extracted from company reports and press releases\n"
+    "* Transparent: full clarity on the source of each target\n"
+    "* Holistic: incorporate all sustainability priorities, or specific themes\n"
+    "* Flexible: searchable by target, metric and target year\n"
+    "* Updated on at least a monthly basis\n"
+    "* Full access to our tools and data; no hidden license"
+    )
+    
+    about_txt2 = (
+    "Our aim is to help you navigate through the maze of company ESG information. Helping you understand the core, forward-looking and quantifiable commitments companies have made. We achieve this through utilizing a combination of AI, NLP and scraping methods. ESG is ever-evolving, and so is ESGRoadmap. Our developers are continuously developing and rolling out new ESG analytical tools and data."
+    )
+    about_txt3 = (
+    "We are on a mission to organise the world's sustainability commitments. A company's environmental, social and governance (ESG) strategy is of increasing importance and relevance to all of its stakeholders. Whether that's investors, suppliers, regulators, customers, employees, communities - you name it ! They all want to be informed. Analysing a company's ESG commitments is too time-consuming and complicated. The needle in a large haystack. You have to make your way through a pile of disclosure documents where targets and metrics are scattered throughout. That's why we set up ESGRoadmap - a provider of accessible sustainability-tech solutions."
+    )
+    
     pdf.set_font(font_family, 'BU', 12)
     pdf.cell(w=LOGO_WIDTH, h=0)
-    pdf.multi_cell(w=0, h=5, text=about_txt1_title, align="C", new_x="LMARGIN", new_y="NEXT", max_line_height=5)
+    pdf.multi_cell(w=0, h=10, text=about_txt1_title, align="C", new_x="LMARGIN", new_y="NEXT", max_line_height=5)
     pdf.cell(w=LOGO_WIDTH, h=0)
     pdf.set_font(font_family, '', 10)
-    pdf.multi_cell(w=0, h=5, text=about_txt1, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+    pdf.multi_cell(w=0, h=10, text=about_txt1, align="L", new_x="LMARGIN", new_y="NEXT", fill=False, max_line_height=8)
 
     pdf.set_font(font_family, 'BU', 12)
     pdf.cell(w=LOGO_WIDTH, h=0)
-    pdf.cell(w=0, h=5, text="AIM", align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(w=0, h=10, text="AIM", align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(w=LOGO_WIDTH, h=0)
     pdf.set_font(font_family, '', 10)
-    pdf.multi_cell(w=0, h=5, text=about_txt2, align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+    pdf.multi_cell(w=0, h=10, text=about_txt2, align="C", new_x="LMARGIN", new_y="NEXT", fill=False, max_line_height=8)
 
     pdf.set_font(font_family, 'BU', 12)
     pdf.cell(w=LOGO_WIDTH, h=0)
-    pdf.cell(w=0, h=5, text="Mission", align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(w=0, h=10, text="Mission", align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(w=LOGO_WIDTH, h=0)
     pdf.set_font(font_family, '', 10)
-    pdf.multi_cell(w=0, h=5, text=about_txt3, align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+    pdf.multi_cell(w=0, h=10, text=about_txt3, align="C", new_x="LMARGIN", new_y="NEXT", fill=False, max_line_height=8)
 
 
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
@@ -572,16 +449,16 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    notes_txt = """
-    Source: reports from companies whose primary NIACS code corresponds with the manufacturing sector and its subsectors Extracted from annual reports of past 3 years Also includes very short term goals for bygone years (2021, 2022), hence target year % chart does not add up to 100%.
-    """
+    notes_txt = (
+    "Source: reports from companies whose primary NIACS code corresponds with the manufacturing sector and its subsectors Extracted from annual reports of past 3 years Also includes very short term goals for bygone years (2021, 2022), hence target year % chart does not add up to 100%."
+    )
 
     #pdf.set_font(font_family, 'BU', 12)
     #pdf.cell(w=LOGO_WIDTH, h=0)
     #pdf.multi_cell(w=0, h=5, text=about_txt1_title, align="C", new_x="LMARGIN", new_y="NEXT", max_line_height=5)
     pdf.cell(w=LOGO_WIDTH, h=0)
     pdf.set_font(font_family, '', 10)
-    pdf.multi_cell(w=0, h=5, text=notes_txt, align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+    pdf.multi_cell(w=0, h=10, text=notes_txt, align="C", new_x="LMARGIN", new_y="NEXT", fill=False, max_line_height=8)
 
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
@@ -596,14 +473,19 @@ def generate_report(report_name):
     pdf.ln(5)
     pdf.set_font(font_family, 'I', 8)
 
-    disclaimer_txt = """
-    This document has been prepared by ESG Roadmap. This document is not suitable to be relied on by any party wishing to acquire rights against ESG Roadmap for any purpose or in any context. Any party chooses to rely on this document (or any part of it) does so at its own risk. To the fullest extent permitted by law, ESG Roadmap does not accept or assume any responsibility to any readers of its work, this document, or any judgements, conclusions, opinions, findings or recommendations that ESG Roadmap may have formed or made. ESG Roadmap does not assume any responsibility and will not accept any liability in respect of this document to any party. ESG Roadmap does not provide any assurance on the appropriateness or accuracy of sources of information relied upon and does not accept any responsibility for the underlying data used in this document.
-    """
+    disclaimer_txt = (
+    "This document has been prepared by ESG Roadmap. This document is not suitable to be relied on by any party wishing to acquire rights against ESG Roadmap for any purpose or in any context. Any party chooses to rely on this document (or any part of it) does so at its own risk. To the fullest extent permitted by law, ESG Roadmap does not accept or assume any responsibility to any readers of its work, this document, or any judgements, conclusions, opinions, findings or recommendations that ESG Roadmap may have formed or made. ESG Roadmap does not assume any responsibility and will not accept any liability in respect of this document to any party. ESG Roadmap does not provide any assurance on the appropriateness or accuracy of sources of information relied upon and does not accept any responsibility for the underlying data used in this document."
+    )
 
     pdf.cell(w=LOGO_WIDTH, h=0)
     pdf.set_font(font_family, '', 10)
-    pdf.multi_cell(w=0, h=5, text=disclaimer_txt, align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+    pdf.multi_cell(w=0, h=10, text=disclaimer_txt, align="C", new_x="LMARGIN", new_y="NEXT", fill=False, max_line_height=8)
 
     pdf.line(40, 27, 40, HEIGHT-FOOTER_HEIGHT-23)
 
-    pdf.output(os.path.join(report_dir, f'{report_name}.pdf'))
+    #pdf.output(os.path.join(report_dir, f'{report_name}.pdf'))
+    
+    pdf_output = io.BytesIO()
+    pdf.output(pdf_output)
+    pdf_output.seek(0)  # Rewind to the start of the byte stream
+    return pdf_output.getvalue()  # Return the PDF as bytes
