@@ -16,7 +16,7 @@ img_dir = os.path.join(current_dir, 'img')
     
 def page_content():
     
-    create_secrets_from_env()
+    # create_secrets_from_env()
     load_session_states()
     
     add_logo(img_dir)
