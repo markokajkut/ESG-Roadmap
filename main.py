@@ -1,4 +1,5 @@
 import os
+import pymysql
 import base64
 import streamlit as st
 from datetime import datetime
@@ -6,6 +7,7 @@ from load_data import get_basic_stats
 from helpers import add_logo, create_secrets_from_env, load_session_states
 from pathlib import Path
 
+pymysql.install_as_MySQLdb()
 
 # Get the path of the current Python file
 current_file_path = Path(__file__)
