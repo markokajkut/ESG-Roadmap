@@ -34,8 +34,9 @@ def process_df(df):
     df.loc[:, 'SentenceTargetYear'] = df['SentenceTargetYear'].apply(literal_eval)
     df = df.explode('SentenceTargetYear')
     df = df[df['SentenceTargetYear'].astype(str).str.len() == 4].reset_index(drop=True)
-    df = df.drop_duplicates().reset_index(drop=True)
-
+    sentence_columns = [col for col in df.columns if col.startswith('sentence-')]
+    # Drop rows if NaN occurs in any of sentence columns
+    df = df.dropna(subset=sentence_columns, how='any').drop_duplicates().reset_index(drop=True)
     return df
 
 def get_basic_stats():
@@ -168,30 +169,3 @@ def get_unique_countries(theme=None):
     # Perform query.
     unique_countries = conn.query(query, ttl="1d")
     return unique_countries
-    
-    
-
-
-# DATUM
-            # donja_datum = None
-            # gornja_datum = None
-            # if 'donja_datum_promet' not in st.session_state:
-            #     st.session_state.donja_datum_promet = donja_datum
-            # if 'gornja_datum_promet' not in st.session_state:
-            #     st.session_state.gornja_datum_promet = gornja_datum
-            # query_part_datum = ""
-            # _datum = st.form("_datum", clear_on_submit=False)
-            # with _datum:
-            #     st.write("Unesite raspon datuma")
-            #     donja_datum = st.date_input("Donja granica", format="DD.MM.YYYY")
-            #     gornja_datum = st.date_input("Gornja granica", format="DD.MM.YYYY")
-            #     if st.form_submit_button("Potvrda"):
-            #         donja_datum = donja_datum
-            #         gornja_datum = gornja_datum
-            #         st.session_state.donja_datum_promet = donja_datum
-            #         st.session_state.gornja_datum_promet = gornja_datum
-            # if st.session_state.donja_datum_promet != None and st.session_state.gornja_datum_promet != None:
-            #     with _datum:
-            #         st.info("Primjenjen filter.")
-            #     query_part_datum = f'AND Datum BETWEEN "{st.session_state.donja_datum_promet}" AND "{st.session_state.gornja_datum_promet}"'
-            # rest_of_query = rest_of_query + " " + query_part_datum
