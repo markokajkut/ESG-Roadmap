@@ -1,37 +1,21 @@
-import os
-import pymysql
 import base64
 import streamlit as st
 from datetime import datetime
-from load_data import get_basic_stats
-from helpers import add_logo, create_secrets_from_env, load_session_states
-from pathlib import Path
+# from load_data import DataLoader
+from helpers import HelperClass
+from config import IMG_DIR, SRC_DIR
+from setup import setup
 
-pymysql.install_as_MySQLdb()
+setup()
 
-# Get the path of the current Python file
-current_file_path = Path(__file__)
-# Get the parent directory of the current file
-current_dir = current_file_path.parent
-img_dir = os.path.join(current_dir, 'img')
+helper_class = HelperClass()
 
-    
+
 def page_content():
-    
-    # create_secrets_from_env()
-    load_session_states()
-    
-    add_logo(img_dir)
-        
-    sector_count, country_count, company_count = get_basic_stats()
 
-    if "sector_count" not in st.session_state:
-        st.session_state.sector_count = sector_count
-    if "country_count" not in st.session_state:
-        st.session_state.country_count = country_count
-    if "company_count" not in st.session_state:
-        st.session_state.company_count = company_count
-        
+    # data_loader = DataLoader()
+    helper_class.load_session_states()
+    helper_class.add_logo()
     
     st.html(
         """
@@ -66,19 +50,10 @@ def page_content():
         
         now = datetime.now().strftime("%B %d, %Y")
         st.markdown(f"Today's Date: **{now}**")
-        # update_data_button = st.button("Update the Data")
-        # if update_data_button:
-            
-        #     df, company_count, country_count, sector_count = data_loading()
-            
-        #     st.session_state.sector_count = sector_count
-        #     st.session_state.country_count = country_count
-        #     st.session_state.company_count = company_count
-        
         st.divider()
         
         # Convert image to base64 string
-        with open(os.path.join(img_dir, "companies.png"), "rb") as img_file:
+        with open(IMG_DIR / "companies.png", "rb") as img_file:
             base64_string = base64.b64encode(img_file.read()).decode()
             
             st.html(
@@ -96,7 +71,7 @@ def page_content():
             )
             
         # Convert image to base64 string
-        with open(os.path.join(img_dir, "countries2.png"), "rb") as img_file:
+        with open(IMG_DIR / "countries2.png", "rb") as img_file:
             base64_string = base64.b64encode(img_file.read()).decode()
             
             st.html(
@@ -114,7 +89,7 @@ def page_content():
             )
             
         # Convert image to base64 string
-        with open(os.path.join(img_dir, "subsectors.png"), "rb") as img_file:
+        with open(IMG_DIR / "subsectors.png", "rb") as img_file:
             base64_string = base64.b64encode(img_file.read()).decode()
             
             st.html(
@@ -131,10 +106,9 @@ def page_content():
                 '''
             )
 
-       
         st.divider()
         
-        with open(os.path.join(img_dir, "li_logo.png"), "rb") as img_file_1, open(os.path.join(img_dir, "website_img.jpg"), "rb") as img_file_2:
+        with open(IMG_DIR / "li_logo.png", "rb") as img_file_1, open(IMG_DIR / "website_img.jpg", "rb") as img_file_2:
             base64_string_1 = base64.b64encode(img_file_1.read()).decode()
             base64_string_2 = base64.b64encode(img_file_2.read()).decode()
             
@@ -158,9 +132,7 @@ def page_content():
     # MAIN PART OF THE PAGE
     st.divider()
     cols = st.columns(3)
-
     with cols[0]:
-        
         st.html(
             '''
             <style>
@@ -185,7 +157,6 @@ def page_content():
         )
 
     with cols[1]:
-        
         st.html(
             '''
             <div style="background-color: #f4fafe; display: grid; align-items: center; border-radius: 15px; text-align: center;">
@@ -202,7 +173,6 @@ def page_content():
         )
         
     with cols[2]:
-        
         st.html(
             '''
             <div style="background-color: #f4fafe; display: grid; align-items: center; border-radius: 15px; text-align: center;">
@@ -223,25 +193,18 @@ def page_content():
 
 def main():
     
-    st.set_page_config(
-        page_title="Home",
-        page_icon=":material/home:",
-        layout="wide"
-    )
-    
     pages = {
         "": [st.Page(page_content, title="Home", default=True, icon=":material/home:")],
-        "ESG Overview": [st.Page(current_dir / "navigation/overview.py", title="Overview", icon=":material/data_thresholding:")],
+        "ESG Overview": [st.Page(SRC_DIR / "navigation/overview.py", title="Overview", icon=":material/data_thresholding:")],
         "Single Themes Overview": [
-            st.Page(current_dir / "navigation/carbon.py", title="Carbon Emissions", icon=":material/factory:"),
-            st.Page(current_dir / "navigation/renewables.py", title="Renewables", icon=":material/autorenew:"),
-            st.Page(current_dir / "navigation/suppliers.py", title="Supply Chain", icon=":material/local_shipping:"),
-            st.Page(current_dir / "navigation/water.py", title="Water Management", icon=":material/water_drop:"),
-            st.Page(current_dir / "navigation/waste.py", title="Waste Management", icon=":material/delete:"),
-            st.Page(current_dir / "navigation/gender.py", title="Gender Equality", icon=":material/wc:")
+            st.Page(SRC_DIR / "navigation/carbon.py", title="Carbon Emissions", icon=":material/factory:"),
+            st.Page(SRC_DIR / "navigation/renewables.py", title="Renewables", icon=":material/autorenew:"),
+            st.Page(SRC_DIR / "navigation/suppliers.py", title="Supply Chain", icon=":material/local_shipping:"),
+            st.Page(SRC_DIR / "navigation/water.py", title="Water Management", icon=":material/water_drop:"),
+            st.Page(SRC_DIR / "navigation/waste.py", title="Waste Management", icon=":material/delete:"),
+            st.Page(SRC_DIR / "navigation/gender.py", title="Gender Equality", icon=":material/wc:")
         ]
     }
-    
     pg = st.navigation(pages)
     pg.run()
     

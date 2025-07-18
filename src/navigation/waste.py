@@ -1,26 +1,26 @@
 import os
 import time
 import streamlit as st
-from load_data import get_year_df_theme
-from helpers import add_logo, generate_plots_as_pngs, load_data, load_session_states
-from visualize import call_single_theme_companies_plot, call_single_theme_subsectors_plot, plot_years
+from load_data import DataLoader
+from helpers import HelperClass
+from visualize import Visualizer
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-parent_dir = os.path.dirname(current_dir)
-img_dir = os.path.join(parent_dir, 'img')
+data_loader = DataLoader()
+helper = HelperClass()
+visualizer = Visualizer()
 
-@st.experimental_fragment(run_every="1d")
-def data_loading():
-    with st.status("Fetching New Data...") as status:
-        df = load_data()
-        time.sleep(1)
-        status.update(label="Data Updated!", state="complete")      
+# @st.experimental_fragment(run_every="1d")
+# def data_loading():
+#     with st.status("Fetching New Data...") as status:
+#         df = data_loader.load_and_process()
+#         time.sleep(1)
+#         status.update(label="Data Updated!", state="complete")      
         
-    return df
+#     return df
 
 def waste_show_content():
     
-    load_session_states()
+    helper.load_session_states()
          
     st.html(
         """
@@ -44,12 +44,12 @@ def waste_show_content():
     
     with st.sidebar:
         
-        update_data_button = st.button("Get Latest Data")
-        if update_data_button:
-            df = load_data()
-            df = df[df['sentence-waste'] == 1].reset_index(drop=True)
-            st.session_state['year_df_waste'] = get_year_df_theme('waste')
-            st.session_state['df_to_show_waste'] = df
+        # update_data_button = st.button("Get Latest Data")
+        # if update_data_button:
+        #     df = data_loader.load_and_process()
+        #     df = df[df['sentence-waste'] == 1].reset_index(drop=True)
+        #     st.session_state['year_df_waste'] = data_loader.get_year_df_theme('waste')
+        #     st.session_state['df_to_show_waste'] = df
             
         st.subheader("Filter the data")
         
@@ -90,14 +90,14 @@ def waste_show_content():
     # st.write(st.session_state)
     # st.dataframe(year_df)
     
-    waste_plot_1 = call_single_theme_companies_plot(df, "waste")
-    waste_plot_2 = call_single_theme_subsectors_plot(df, "waste")
-    waste_plot_3 = plot_years(year_df, " waste", "Open Sans")
+    waste_plot_1 = visualizer.call_single_theme_companies_plot(df, "waste")
+    waste_plot_2 = visualizer.call_single_theme_subsectors_plot(df, "waste")
+    waste_plot_3 = visualizer.plot_years(year_df, " waste")
     
     plots_dict = {
-        'waste_plot_1': (waste_plot_1, generate_plots_as_pngs(waste_plot_1)),
-        'waste_plot_2': (waste_plot_2, generate_plots_as_pngs(waste_plot_2)),
-        'waste_plot_3': (waste_plot_3, generate_plots_as_pngs(waste_plot_3))
+        'waste_plot_1': (waste_plot_1, helper.generate_plots_as_pngs(waste_plot_1)),
+        'waste_plot_2': (waste_plot_2, helper.generate_plots_as_pngs(waste_plot_2)),
+        'waste_plot_3': (waste_plot_3, helper.generate_plots_as_pngs(waste_plot_3))
     }
     
     st.session_state['plots'].update(plots_dict)
@@ -106,7 +106,7 @@ def waste_show_content():
     st.plotly_chart(waste_plot_2, theme=None, use_container_width=True)
     st.plotly_chart(waste_plot_3, theme=None, use_container_width=True)
     
-    add_logo(img_dir)
+    helper.add_logo()
     
 
 waste_show_content()
