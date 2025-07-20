@@ -51,5 +51,5 @@ def setup() -> None:
         page_icon=":material/home:",
         layout="wide"
     )
-    create_secrets_from_env()
+    # create_secrets_from_env()
     pymysql.install_as_MySQLdb()
