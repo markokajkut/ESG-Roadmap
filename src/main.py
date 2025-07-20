@@ -1,19 +1,18 @@
 import base64
 import streamlit as st
 from datetime import datetime
-# from load_data import DataLoader
 from helpers import HelperClass
 from config import IMG_DIR, SRC_DIR
 from setup import setup
 
+# Initialize setup actions
 setup()
-
+# Initialize helper object
 helper_class = HelperClass()
 
 
 def page_content():
 
-    # data_loader = DataLoader()
     helper_class.load_session_states()
     helper_class.add_logo()
     

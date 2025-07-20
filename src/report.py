@@ -24,6 +24,7 @@ class ReportGenerator:
         self.FONT_FAMILY = "Helvetica"
         self.pdf.set_margins(self.MARGIN, self.MARGIN, self.MARGIN)
 
+    @staticmethod
     def get_current_month() -> str:
         """
         Get string value of current month
@@ -33,6 +34,7 @@ class ReportGenerator:
         formatted_date = datetime.now().strftime("%B %Y")
         return formatted_date.strip()
 
+    @staticmethod
     def get_current_date() -> str:
         """
         Get string value of current date
@@ -165,31 +167,31 @@ class ReportGenerator:
         self.pdf.set_draw_color(self.ESG_GREEN)
         self.pdf.set_font(self.FONT_FAMILY, '', 12)
 
-        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text="**__112 Companies__**", border=1, align="R", markdown=True)
+        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{st.session_state['company_count']} Companies__**", border=1, align="R", markdown=True)
         self.pdf.image(IMG_DIR / 'companies.png', x=self.MARGIN+self.LOGO_WIDTH+5+15, y=90.5, w=15, h=15)
         self.pdf.cell(w=20, h=0)
 
-        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text="**__10 Countries__**", border=1, align="R", markdown=True)
+        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{st.session_state['country_count']} Countries__**", border=1, align="R", markdown=True)
         self.pdf.image(IMG_DIR / 'countries1.png', x=self.MARGIN+self.LOGO_WIDTH+5+self.EFFECTIVE_AREA_WIDTH/3+15, y=90.5, w=15, h=15)
         self.pdf.cell(w=20, h=0)
 
-        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text="**__67 Subsectors__**", border=1, align="R", markdown=True)
+        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{st.session_state['sector_count']} Subsectors__**", border=1, align="R", markdown=True)
         self.pdf.image(IMG_DIR / 'subsectors.png', x=self.MARGIN+self.LOGO_WIDTH+5+2*self.EFFECTIVE_AREA_WIDTH/3+15, y=90.5, w=15, h=15)
 
         self.pdf.ln(30)
         self.pdf.set_font(self.FONT_FAMILY, 'BU', 12)
         self.pdf.cell(w=self.LOGO_WIDTH, h=0)
-        self.pdf.cell(w=0, h=10, text="Highlights", align="C", new_x="LMARGIN", new_y="NEXT")
-        highlights_text = (
-        "* 95% of listed companies in sector have carbon related goals\n"
-        "* Least prominent are goals relating to gender (18% of firms) and waste management (23%)\n"
-        "* Limited granularity of roadmap and intermediate objectives, with c. 70% of ESG goals in sector clustered in nicely rounded years, such as 2025, 2040 and 2050\n"
-        "* Transitioning sectors at forefront of goals: auto manufacturing (account for 8% of identified ESG goals) and refineries (7%)\n"
-        "* Water management a growing with theme with major manufacturing firms deploying as many as 6 distinct goals in this category"
-        )
+        # self.pdf.cell(w=0, h=10, text="Highlights", align="C", new_x="LMARGIN", new_y="NEXT")
+        # highlights_text = (
+        # "* 95% of listed companies in sector have carbon related goals\n"
+        # "* Least prominent are goals relating to gender (18% of firms) and waste management (23%)\n"
+        # "* Limited granularity of roadmap and intermediate objectives, with c. 70% of ESG goals in sector clustered in nicely rounded years, such as 2025, 2040 and 2050\n"
+        # "* Transitioning sectors at forefront of goals: auto manufacturing (account for 8% of identified ESG goals) and refineries (7%)\n"
+        # "* Water management a growing with theme with major manufacturing firms deploying as many as 6 distinct goals in this category"
+        # )
         self.pdf.set_font(self.FONT_FAMILY, '', 10)
         self.pdf.cell(w=self.LOGO_WIDTH, h=0)
-        self.pdf.multi_cell(w=0, h=10, text=highlights_text, align="L", max_line_height=8, new_x="LMARGIN")
+        # self.pdf.multi_cell(w=0, h=10, text=highlights_text, align="L", max_line_height=8, new_x="LMARGIN")
 
         # OVERVIEW
         
@@ -198,16 +200,16 @@ class ReportGenerator:
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         self.pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
-        overview_sidebar_txt = (
-        "* Carbon intensive industry, hence dominance of carbon and renewables goals\n"
-        "* Surprisingly few companies have outspoken supply chain goals to help meet Scope 3 reduction, mostly implicit in carbon goals\n"
-        "* Equally, noting historically male-driven industry, surprising to see few set explicit gender goals"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # overview_sidebar_txt = (
+        # "* Carbon intensive industry, hence dominance of carbon and renewables goals\n"
+        # "* Surprisingly few companies have outspoken supply chain goals to help meet Scope 3 reduction, mostly implicit in carbon goals\n"
+        # "* Equally, noting historically male-driven industry, surprising to see few set explicit gender goals"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['ov_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -219,17 +221,17 @@ class ReportGenerator:
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         #pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         #pdf.ln(1)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
-        overview_sidebar_txt = (
-        "* About a quarter of goals are backended: reflecting mostly carbon topics.\n"
-        "* Approximately half of goals are during this decade, which are of course most relevant given will likely fall within tenure of current senior management\n"
-        "* Transitioning sectors at forefront of goals, both firms classified as auto manufacturing (8% of total goals) and refineries (7% of total goals)\n"
-        "* NOTE:\nIn all the charts the mention of count refers to the count of targets per item , while % refers to the count of targets per certain item divided by the total sum of targets.\n"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # overview_sidebar_txt = (
+        # "* About a quarter of goals are backended: reflecting mostly carbon topics.\n"
+        # "* Approximately half of goals are during this decade, which are of course most relevant given will likely fall within tenure of current senior management\n"
+        # "* Transitioning sectors at forefront of goals, both firms classified as auto manufacturing (8% of total goals) and refineries (7% of total goals)\n"
+        # "* NOTE:\nIn all the charts the mention of count refers to the count of targets per item , while % refers to the count of targets per certain item divided by the total sum of targets.\n"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['ov_plot_4'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -244,20 +246,20 @@ class ReportGenerator:
 
         ### CARBON ###
 
-        self.new_page_routine(self.pdf, "Carbon emissions")
+        self.new_page_routine("Carbon emissions")
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         self.pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
 
-        fourth_pg_txt = (
-        "Relatively backended with 70% of goals in 2030 and later\n"
-        "Most goals communicated by the oil industry, under clear pressure to decarbonise"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=fourth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # fourth_pg_txt = (
+        # "Relatively backended with 70% of goals in 2030 and later\n"
+        # "Most goals communicated by the oil industry, under clear pressure to decarbonise"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=fourth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['carbon_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -270,16 +272,16 @@ class ReportGenerator:
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         self.pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
 
-        fifth_pg_txt = (
-        "* Renewable energy sourcing goals relatively front-ended, with around 60% of goals occuring by 2030\n"
-        "* STATS:\n44 companies within 32 subsectors and 6 countries choose distinct targets regarding renewables"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=fifth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # fifth_pg_txt = (
+        # "* Renewable energy sourcing goals relatively front-ended, with around 60% of goals occuring by 2030\n"
+        # "* STATS:\n44 companies within 32 subsectors and 6 countries choose distinct targets regarding renewables"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=fifth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['renewables_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -288,20 +290,20 @@ class ReportGenerator:
 
         ### SUPPLIERS ###
 
-        self.new_page_routine(self.pdf, "Supply chain")
+        self.new_page_routine("Supply chain")
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         self.pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
 
-        sixth_pg_txt = (
-        "* Limited adoption of explicit supply chain goals. Also no proper roadmap, with most firms only deploying 1-2 goals and these goals occuring in 2025 or 2030\n"
-        "* STATS:\n 30 companies within 23 subsectors and 5 countries choose distinct targets regarding supply chain"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=sixth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # sixth_pg_txt = (
+        # "* Limited adoption of explicit supply chain goals. Also no proper roadmap, with most firms only deploying 1-2 goals and these goals occuring in 2025 or 2030\n"
+        # "* STATS:\n 30 companies within 23 subsectors and 5 countries choose distinct targets regarding supply chain"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=sixth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['suppliers_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -315,16 +317,16 @@ class ReportGenerator:
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         self.pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
 
-        seventh_pg_txt = (
-        "* Water is a major resource in many manufacturing. Major firms have as many as 6 distinct goals to manage their water use 34% of goals strive to make major improvements by 2030\n"
-        "* STATS:\n31 companies within 23 subsectors and 5 countries choose distinct targets regarding water management"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=seventh_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # seventh_pg_txt = (
+        # "* Water is a major resource in many manufacturing. Major firms have as many as 6 distinct goals to manage their water use 34% of goals strive to make major improvements by 2030\n"
+        # "* STATS:\n31 companies within 23 subsectors and 5 countries choose distinct targets regarding water management"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=seventh_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['water_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -338,16 +340,16 @@ class ReportGenerator:
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         self.pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
 
-        eigth_pg_txt = (
-        "* While all subsectors necessarily produce waste, most goals amongst firms with consumer brand recognition (eg. GM, HP, 3m)\n"
-        "* STATS:\n26 companies within 22 subsectors and 3 countries choose distinct targets regarding waste management"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # eigth_pg_txt = (
+        # "* While all subsectors necessarily produce waste, most goals amongst firms with consumer brand recognition (eg. GM, HP, 3m)\n"
+        # "* STATS:\n26 companies within 22 subsectors and 3 countries choose distinct targets regarding waste management"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['waste_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -361,16 +363,16 @@ class ReportGenerator:
         self.pdf.set_font(self.FONT_FAMILY, 'BIU', 8)
 
         self.pdf.ln(10)
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text="Key Takeaways", align="C", new_x="LMARGIN", new_y="NEXT", fill=False)
 
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
 
-        eigth_pg_txt = (
-        "* Still relatively infrequently applied goals. However, somewhat more urgency than other themes with goals all in the 2020s\n"
-        "* STATS:\n20 companies within 18 subsectors and 3 countries choose distinct targets regarding gender equality"
-        )
-        self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
+        # eigth_pg_txt = (
+        # "* Still relatively infrequently applied goals. However, somewhat more urgency than other themes with goals all in the 2020s\n"
+        # "* STATS:\n20 companies within 18 subsectors and 3 countries choose distinct targets regarding gender equality"
+        # )
+        # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
         self.pdf.image(self.plot_items['gender_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
@@ -445,16 +447,16 @@ class ReportGenerator:
         self.pdf.ln(5)
         self.pdf.set_font(self.FONT_FAMILY, 'I', 8)
 
-        notes_txt = (
-        "Source: reports from companies whose primary NIACS code corresponds with the manufacturing sector and its subsectors Extracted from annual reports of past 3 years Also includes very short term goals for bygone years (2021, 2022), hence target year % chart does not add up to 100%."
-        )
+        # notes_txt = (
+        # "Source: reports from companies whose primary NIACS code corresponds with the manufacturing sector and its subsectors Extracted from annual reports of past 3 years Also includes very short term goals for bygone years (2021, 2022), hence target year % chart does not add up to 100%."
+        # )
 
         #pdf.set_font(font_family, 'BU', 12)
         #pdf.cell(w=LOGO_WIDTH, h=0)
         #pdf.multi_cell(w=0, h=5, text=about_txt1_title, align="C", new_x="LMARGIN", new_y="NEXT", max_line_height=5)
         self.pdf.cell(w=self.LOGO_WIDTH, h=0)
         self.pdf.set_font(self.FONT_FAMILY, '', 10)
-        self.pdf.multi_cell(w=0, h=10, text=notes_txt, align="C", new_x="LMARGIN", new_y="NEXT", fill=False, max_line_height=8)
+        # self.pdf.multi_cell(w=0, h=10, text=notes_txt, align="C", new_x="LMARGIN", new_y="NEXT", fill=False, max_line_height=8)
 
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 

@@ -1,5 +1,3 @@
-import os
-import time
 import streamlit as st
 from load_data import DataLoader
 from helpers import HelperClass
@@ -8,15 +6,6 @@ from visualize import Visualizer
 data_loader = DataLoader()
 helper = HelperClass()
 visualizer = Visualizer()
-
-# @st.experimental_fragment(run_every="1d")
-# def data_loading():
-#     with st.status("Fetching New Data...") as status:
-#         df = data_loader.load_and_process()
-#         time.sleep(1)
-#         status.update(label="Data Updated!", state="complete")      
-        
-#     return df
 
 def water_show_content():
     
@@ -43,13 +32,6 @@ def water_show_content():
     year_df = st.session_state['year_df_water']
     
     with st.sidebar:
-        
-        # update_data_button = st.button("Get Latest Data")
-        # if update_data_button:
-        #     df = data_loader.load_and_process()
-        #     df = df[df['sentence-water'] == 1].reset_index(drop=True)
-        #     st.session_state['year_df_water'] = data_loader.get_year_df_theme('water')
-        #     st.session_state['df_to_show_water'] = df
             
         st.subheader("Filter the data")
         
