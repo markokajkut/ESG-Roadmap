@@ -117,23 +117,23 @@ class HelperClass:
         if f'selected_countries_filter_{theme}' not in st.session_state:
             st.session_state[f'selected_countries_filter_{theme}'] = st.session_state[f'countries_{theme}'].Country[0]
 
-    @st.cache_data
-    def load_one_theme_initial_plot(_self, theme: EsgTheme | str) -> dict:
+    # @st.cache_data
+    def load_one_theme_initial_plot(self, theme: EsgTheme | str) -> dict:
         """
         Load initial states of plots for one ESG target.
         """
         one_theme_dict = {
             f'{theme}_plot_1': (
-                _self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme), 
-                _self.generate_plots_as_pngs(_self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme))
+                self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme), 
+                self.generate_plots_as_pngs(self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme))
             ),
             f'{theme}_plot_2': (
-                _self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme), 
-                _self.generate_plots_as_pngs(_self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme))
+                self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme), 
+                self.generate_plots_as_pngs(self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme))
             ),
             f'{theme}_plot_3': (
-                _self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"),
-                _self.generate_plots_as_pngs(_self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"))
+                self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"),
+                self.generate_plots_as_pngs(self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"))
             )
         }
         return one_theme_dict
