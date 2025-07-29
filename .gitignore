@@ -3,3 +3,4 @@ src/__pycache__
 .env
 my_venv
 reports
+notebooks

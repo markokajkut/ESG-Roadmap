@@ -138,20 +138,20 @@ class HelperClass:
         }
         return one_theme_dict
 
-    @st.cache_data
-    def load_session_states(_self) -> None:
+    # @st.cache_data
+    def load_session_states(self) -> None:
         """
         Load all initial session states for the app.
         """
         # OVERVIEW
         if 'df_to_show' not in st.session_state:
-            st.session_state['df_to_show'] = _self.loaded_df
+            st.session_state['df_to_show'] = self.loaded_df
             
         if 'year_df' not in st.session_state:
-            st.session_state['year_df'] = _self.data_loader.get_year_df()
+            st.session_state['year_df'] = self.data_loader.get_year_df()
             
         if 'countries' not in st.session_state:
-            st.session_state['countries'] = _self.data_loader.get_unique_countries()
+            st.session_state['countries'] = self.data_loader.get_unique_countries()
             
         if 'year_range_filter' not in st.session_state:
             st.session_state['year_range_filter'] = (
@@ -163,7 +163,7 @@ class HelperClass:
             st.session_state['selected_countries_filter'] = st.session_state['countries'].Country[0]
 
         # BASIC STATS
-        basic_stats = _self.data_loader.get_basic_stats()
+        basic_stats = self.data_loader.get_basic_stats()
         if "sector_count" not in st.session_state:
             st.session_state.sector_count = basic_stats[0]
         if "country_count" not in st.session_state:
@@ -172,56 +172,56 @@ class HelperClass:
             st.session_state.company_count = basic_stats[2]
             
         # CARBON
-        _self.load_one_theme_session_state(EsgTheme.CARBON.value) 
+        self.load_one_theme_session_state(EsgTheme.CARBON.value) 
         # RENEWABLES
-        _self.load_one_theme_session_state(EsgTheme.RENEWABLES.value)
+        self.load_one_theme_session_state(EsgTheme.RENEWABLES.value)
         # SUPPLIERS
-        _self.load_one_theme_session_state(EsgTheme.SUPPLIERS.value)
+        self.load_one_theme_session_state(EsgTheme.SUPPLIERS.value)
         # WATER
-        _self.load_one_theme_session_state(EsgTheme.WATER.value)
+        self.load_one_theme_session_state(EsgTheme.WATER.value)
         # WASTE
-        _self.load_one_theme_session_state(EsgTheme.WASTE.value)    
+        self.load_one_theme_session_state(EsgTheme.WASTE.value)    
         # GENDER
-        _self.load_one_theme_session_state(EsgTheme.GENDER.value)
+        self.load_one_theme_session_state(EsgTheme.GENDER.value)
             
         # PLOTS
             
         if 'plots' not in st.session_state:
             st.session_state['plots'] = {
                 'ov_plot_1': (
-                    _self.visualizer.overview_plot_1(st.session_state['df_to_show']), 
-                    _self.generate_plots_as_pngs(_self.visualizer.overview_plot_1(st.session_state['df_to_show']))
+                    self.visualizer.overview_plot_1(st.session_state['df_to_show']), 
+                    self.generate_plots_as_pngs(self.visualizer.overview_plot_1(st.session_state['df_to_show']))
                 ),
                 'ov_plot_2': (
-                    _self.visualizer.overview_plot_2(st.session_state['df_to_show']), 
-                    _self.generate_plots_as_pngs(_self.visualizer.overview_plot_2(st.session_state['df_to_show']))
+                    self.visualizer.overview_plot_2(st.session_state['df_to_show']), 
+                    self.generate_plots_as_pngs(self.visualizer.overview_plot_2(st.session_state['df_to_show']))
                 ),
                 'ov_plot_3': (
-                    _self.visualizer.overview_plot_3(st.session_state['df_to_show']), 
-                    _self.generate_plots_as_pngs(_self.visualizer.overview_plot_3(st.session_state['df_to_show']))
+                    self.visualizer.overview_plot_3(st.session_state['df_to_show']), 
+                    self.generate_plots_as_pngs(self.visualizer.overview_plot_3(st.session_state['df_to_show']))
                 ),
                 'ov_plot_4': (
-                    _self.visualizer.overview_plot_4(st.session_state['df_to_show']), 
-                    _self.generate_plots_as_pngs(_self.visualizer.overview_plot_4(st.session_state['df_to_show']))
+                    self.visualizer.overview_plot_4(st.session_state['df_to_show']), 
+                    self.generate_plots_as_pngs(self.visualizer.overview_plot_4(st.session_state['df_to_show']))
                 ),
                 'ov_plot_5': (
-                    _self.visualizer.overview_plot_5(st.session_state['df_to_show']), 
-                    _self.generate_plots_as_pngs(_self.visualizer.overview_plot_5(st.session_state['df_to_show']))
+                    self.visualizer.overview_plot_5(st.session_state['df_to_show']), 
+                    self.generate_plots_as_pngs(self.visualizer.overview_plot_5(st.session_state['df_to_show']))
                 ),
                 'ov_plot_6': (
-                    _self.visualizer.plot_years(st.session_state['year_df']), 
-                    _self.generate_plots_as_pngs(_self.visualizer.plot_years(st.session_state['year_df']))
+                    self.visualizer.plot_years(st.session_state['year_df']), 
+                    self.generate_plots_as_pngs(self.visualizer.plot_years(st.session_state['year_df']))
                 )
             }
             # CARBON
-            st.session_state['plots'].update(_self.load_one_theme_initial_plot(EsgTheme.CARBON.value))
+            st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.CARBON.value))
             # RENEWABLES
-            st.session_state['plots'].update(_self.load_one_theme_initial_plot(EsgTheme.RENEWABLES.value))
+            st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.RENEWABLES.value))
             # SUPPLIERS
-            st.session_state['plots'].update(_self.load_one_theme_initial_plot(EsgTheme.SUPPLIERS.value))
+            st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.SUPPLIERS.value))
             # WATER
-            st.session_state['plots'].update(_self.load_one_theme_initial_plot(EsgTheme.WATER.value))
+            st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.WATER.value))
             # WASTE
-            st.session_state['plots'].update(_self.load_one_theme_initial_plot(EsgTheme.WASTE.value))
+            st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.WASTE.value))
             # GENDER
-            st.session_state['plots'].update(_self.load_one_theme_initial_plot(EsgTheme.GENDER.value))
+            st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.GENDER.value))
