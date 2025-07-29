@@ -92,21 +92,21 @@ class HelperClass:
         buffer.seek(0)
         return buffer
     
-    @st.cache_data
-    def load_one_theme_session_state(_self, theme: EsgTheme | str) -> None:
+    # @st.cache_data
+    def load_one_theme_session_state(self, theme: EsgTheme | str) -> None:
         """
         Load initial states of dataframes and subset of dataframes to show, for one ESG target.
         """
         if f'df_to_show_{theme}' not in st.session_state and 'df_to_show' not in st.session_state:
-            st.session_state[f'df_to_show_{theme}'] = _self.loaded_df[_self.loaded_df[f'sentence-{theme}'] == 1].reset_index(drop=True)
+            st.session_state[f'df_to_show_{theme}'] = self.loaded_df[self.loaded_df[f'sentence-{theme}'] == 1].reset_index(drop=True)
         elif f'df_to_show_{theme}' not in st.session_state and 'df_to_show' in st.session_state:
             st.session_state[f'df_to_show_{theme}'] = st.session_state['df_to_show'][st.session_state['df_to_show'][f'sentence-{theme}'] == 1].reset_index(drop=True)
             
         if f'year_df_{theme}' not in st.session_state:
-            st.session_state[f'year_df_{theme}'] = _self.data_loader.get_year_df_theme(theme)
+            st.session_state[f'year_df_{theme}'] = self.data_loader.get_year_df_theme(theme)
             
         if f'countries_{theme}' not in st.session_state:
-            st.session_state[f'countries_{theme}'] = _self.data_loader.get_unique_countries(theme=theme)
+            st.session_state[f'countries_{theme}'] = self.data_loader.get_unique_countries(theme=theme)
             
         if f'year_range_filter_{theme}' not in st.session_state:
             st.session_state[f'year_range_filter_{theme}'] = (
