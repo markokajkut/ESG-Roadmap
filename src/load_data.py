@@ -26,13 +26,15 @@ class DataLoader:
             if col.startswith("sentence-"):
                 df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")
         df = df.dropna(how='all')
+        df['upload-date'] = pd.to_datetime(df['upload-date'], format='mixed').dt.date
         df['SentenceTargetYear'] = df['SentenceTargetYear'].fillna("[]")
         df.loc[:, 'SentenceTargetYear'] = df['SentenceTargetYear'].apply(literal_eval)
         df = df.explode('SentenceTargetYear')
         df = df[df['SentenceTargetYear'].astype(str).str.len() == 4].reset_index(drop=True)
         sentence_columns = [col for col in df.columns if col.startswith('sentence-')]
         # Drop rows if NaN occurs in any of sentence columns
-        df = df.dropna(subset=sentence_columns, how='any').drop_duplicates().reset_index(drop=True)
+        df = df.dropna(subset=sentence_columns, how='all').drop_duplicates().reset_index(drop=True)
+        df[sentence_columns] = df[sentence_columns].fillna(0)
         return df
 
     @st.cache_data
@@ -43,7 +45,6 @@ class DataLoader:
         df = _self.load_all_data()
         return _self.process_df(df)
 
-    # @st.cache_data
     def get_basic_stats(self) -> Tuple[int, int, int]:
         """
         Query to get basic statistics from the provided db view.
@@ -61,7 +62,6 @@ class DataLoader:
         company_count = df.company_count.values[0]
         return (sector_count, country_count, company_count)
 
-    # @st.cache_data
     def get_year_df(self) -> pd.DataFrame:
         """
         Query to get all targets by years. Faulty years are handled.
@@ -96,7 +96,6 @@ class DataLoader:
         # Perform query
         return self.db_connection.query(query, ttl="1d", show_spinner=False)
 
-    # @st.cache_data
     def get_year_df_theme(self, theme: str) -> pd.DataFrame:
         """
         Query to get targets by theme by years. Faulty years are handled.
@@ -131,7 +130,6 @@ class DataLoader:
         """
         return self.db_connection.query(query, ttl="1d", show_spinner=False)
 
-    # @st.cache_data
     def get_unique_countries(self, theme: Optional[str] = None) -> pd.DataFrame:
         """
         Get unique countries for the provided db view.
@@ -154,8 +152,27 @@ class DataLoader:
             ORDER BY occurrences DESC, Country;
             """
         # Perform query
-        return self.db_connection.query(query, ttl="1d", show_spinner=False)    
-
+        return self.db_connection.query(query, ttl="1d", show_spinner=False)
+    
+    def get_unique_sectors(self) -> pd.DataFrame:
+        query = f"""
+            SELECT DISTINCT sector_name, COUNT(*) AS occurrences
+            FROM (
+                SELECT `sector name #1 (NAICS)` AS sector_name FROM `{self.db_view}`
+                UNION
+                SELECT `sector name #2 (NAICS)` FROM `{self.db_view}`
+                UNION
+                SELECT `sector name #3 (NAICS)` FROM `{self.db_view}`
+                UNION
+                SELECT `sector name #4 (NAICS)` FROM `{self.db_view}`
+                UNION
+                SELECT `sector name #5 (NAICS)` FROM `{self.db_view}`
+            ) AS all_sectors
+            WHERE sector_name IS NOT NULL
+            GROUP BY sector_name
+            ORDER BY occurrences DESC;
+        """
+        return self.db_connection.query(query, ttl="1d", show_spinner=False)
     
 
         

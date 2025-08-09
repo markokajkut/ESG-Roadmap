@@ -6,9 +6,12 @@ from config import IMG_DIR
 
 
 class ReportGenerator:
-    def __init__(self):
+    def __init__(self, plot_items, filters):
         self.pdf = FPDF("L", "mm", "A4")
-        self.plot_items = st.session_state['plots']
+        self.plot_items = plot_items
+        self.filters = filters
+        self.unique_sectors = st.session_state['unique_sectors']
+        self.unique_countries = st.session_state['countries']
         self.WIDTH = 297
         self.HEIGHT = 210
         self.PLOT_WIDTH = 180
@@ -95,10 +98,11 @@ class ReportGenerator:
         Setting of new page, occuring on every page
         """
         self.pdf.add_page()
+        upload_date_range_string = f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][0])} - {(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][1])}"
         self.header(
             draw_color=self.ESG_GREEN,
             header_text1=header_page1, 
-            header_text2=f"Manufacturing Sector\nESG Target Report\n{self.get_current_date()}"
+            header_text2=f"Manufacturing Sector\nESG Target Report\n{upload_date_range_string}"
         )
         self.footer(
             footer_text=header_page1
@@ -167,31 +171,57 @@ class ReportGenerator:
         self.pdf.set_draw_color(self.ESG_GREEN)
         self.pdf.set_font(self.FONT_FAMILY, '', 12)
 
-        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{st.session_state['company_count']} Companies__**", border=1, align="R", markdown=True)
+        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{self.filters['companies_countries_subsectors'][0]} Companies__**", border=1, align="R", markdown=True)
         self.pdf.image(IMG_DIR / 'companies.png', x=self.MARGIN+self.LOGO_WIDTH+5+15, y=90.5, w=15, h=15)
         self.pdf.cell(w=20, h=0)
 
-        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{st.session_state['country_count']} Countries__**", border=1, align="R", markdown=True)
+        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{self.filters['companies_countries_subsectors'][1]} Countries__**", border=1, align="R", markdown=True)
         self.pdf.image(IMG_DIR / 'countries1.png', x=self.MARGIN+self.LOGO_WIDTH+5+self.EFFECTIVE_AREA_WIDTH/3+15, y=90.5, w=15, h=15)
         self.pdf.cell(w=20, h=0)
 
-        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{st.session_state['sector_count']} Subsectors__**", border=1, align="R", markdown=True)
+        self.pdf.cell(w=self.EFFECTIVE_AREA_WIDTH/3-20, h=20, text=f"**__{self.filters['companies_countries_subsectors'][2]} Subsectors__**", border=1, align="R", markdown=True)
         self.pdf.image(IMG_DIR / 'subsectors.png', x=self.MARGIN+self.LOGO_WIDTH+5+2*self.EFFECTIVE_AREA_WIDTH/3+15, y=90.5, w=15, h=15)
 
         self.pdf.ln(30)
         self.pdf.set_font(self.FONT_FAMILY, 'BU', 12)
         self.pdf.cell(w=self.LOGO_WIDTH, h=0)
         # self.pdf.cell(w=0, h=10, text="Highlights", align="C", new_x="LMARGIN", new_y="NEXT")
+        top5_sectors = self.unique_sectors[self.unique_sectors['sector_name'].isin(self.filters['sector_selection'])].head(5)['sector_name']
+        top5_countries = self.unique_countries[self.unique_countries['Country'].isin(self.filters['countries'])].head(5)['Country']
         # highlights_text = (
+        # f"* This report covers ESG targets announced in period between"
+        # f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][0])} and"
+        # f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][1])}\n"
+        # f"* Top 5 sectors that appear on this report are:\n"
+        # ", ".join(top5_sectors)
+        # f"* The ESG announcments target year range from {self.filters['years_range'][0]}"
+        # f"and {self.filters['years_range'][1]}\n"
+        # f"* Top 5 countries that appear on the report are:\n"
+        # ", ".join(top5_countries)
+        # ) 
+
+        highlights_text = (
+            f"* This report covers ESG targets announced in period between "
+            f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][0])} and "
+            f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][1])}\n"
+            f"* Top 5 sectors that appear on this report are:\n"
+            f"{', '.join(top5_sectors)}\n"
+            f"* The ESG announcements target years range from {self.filters['years_range'][0]} "
+            f"and {self.filters['years_range'][1]}\n"
+            f"* Top 5 countries that appear on the report are:\n"
+            f"{', '.join(top5_countries)}"
+        )
+
+
         # "* 95% of listed companies in sector have carbon related goals\n"
         # "* Least prominent are goals relating to gender (18% of firms) and waste management (23%)\n"
         # "* Limited granularity of roadmap and intermediate objectives, with c. 70% of ESG goals in sector clustered in nicely rounded years, such as 2025, 2040 and 2050\n"
         # "* Transitioning sectors at forefront of goals: auto manufacturing (account for 8% of identified ESG goals) and refineries (7%)\n"
         # "* Water management a growing with theme with major manufacturing firms deploying as many as 6 distinct goals in this category"
-        # )
+    
         self.pdf.set_font(self.FONT_FAMILY, '', 10)
-        self.pdf.cell(w=self.LOGO_WIDTH, h=0)
-        # self.pdf.multi_cell(w=0, h=10, text=highlights_text, align="L", max_line_height=8, new_x="LMARGIN")
+        #self.pdf.cell(w=self.LOGO_WIDTH, h=0)
+        self.pdf.multi_cell(w=0, h=10, text=highlights_text, align="L", max_line_height=6, new_x="LMARGIN")
 
         # OVERVIEW
         
@@ -212,9 +242,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['ov_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['ov_plot_2'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['ov_plot_3'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['ov_plot_1'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['ov_plot_2'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['ov_plot_3'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
         self.new_page_routine("Overview")
 
@@ -234,9 +264,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=overview_sidebar_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['ov_plot_4'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['ov_plot_5'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['ov_plot_6'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['ov_plot_4'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['ov_plot_5'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['ov_plot_6'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
         self.pdf.set_xy(self.MARGIN+self.LOGO_WIDTH, 150)
         #pdf.cell(w=LOGO_WIDTH, h=0)
@@ -262,9 +292,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=fourth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['carbon_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['carbon_plot_2'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['carbon_plot_3'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['carbon_plot_1'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['carbon_plot_2'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['carbon_plot_3'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
         ### RENEWABLES ###
 
@@ -284,9 +314,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=fifth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['renewables_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['renewables_plot_2'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['renewables_plot_3'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['renewables_plot_1'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['renewables_plot_2'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['renewables_plot_3'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
         ### SUPPLIERS ###
 
@@ -306,9 +336,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=sixth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['suppliers_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['suppliers_plot_2'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['suppliers_plot_3'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['suppliers_plot_1'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['suppliers_plot_2'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['suppliers_plot_3'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
 
         ### WATER ###
@@ -329,9 +359,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=seventh_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['water_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['water_plot_2'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['water_plot_3'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['water_plot_1'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['water_plot_2'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['water_plot_3'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
 
         ### WASTE MANAGEMENT ###
@@ -352,9 +382,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['waste_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['waste_plot_2'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['waste_plot_3'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['waste_plot_1'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['waste_plot_2'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['waste_plot_3'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
 
         ### GENDER ###
@@ -375,9 +405,9 @@ class ReportGenerator:
         # self.pdf.multi_cell(w=self.SIDEBAR_WIDTH, h=5, text=eigth_pg_txt, align="L", new_x="LMARGIN", new_y="NEXT", fill=False)
         self.pdf.line(40, 27, 40, self.HEIGHT-self.FOOTER_HEIGHT-23)
 
-        self.pdf.image(self.plot_items['gender_plot_1'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['gender_plot_2'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
-        self.pdf.image(self.plot_items['gender_plot_3'][1], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['gender_plot_1'], x=self.MARGIN+self.LOGO_WIDTH-5, y=16, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['gender_plot_2'], x=self.MARGIN+self.LOGO_WIDTH-5, y=70, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
+        self.pdf.image(self.plot_items['gender_plot_3'], x=self.MARGIN+self.LOGO_WIDTH-5, y=122, w=self.PLOT_WIDTH, h=self.PLOT_HEIGHT)
 
 
         ### ABOUT ###

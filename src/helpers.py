@@ -76,7 +76,7 @@ class HelperClass:
         # Format the date as "Report_Month_Day_Year"
         return today.strftime("Report_%b_%d_%Y")
 
-    #@st.cache_data(allow_output_mutation=True)
+    @st.cache_data
     def generate_plots_as_pngs(_self, fig: Figure, scale_ratio: int = 2) -> BytesIO:
         """
         Generate PNG images as bytes, from plot figure objects.
@@ -92,7 +92,6 @@ class HelperClass:
         buffer.seek(0)
         return buffer
     
-    # @st.cache_data
     def load_one_theme_session_state(self, theme: EsgTheme | str) -> None:
         """
         Load initial states of dataframes and subset of dataframes to show, for one ESG target.
@@ -117,28 +116,26 @@ class HelperClass:
         if f'selected_countries_filter_{theme}' not in st.session_state:
             st.session_state[f'selected_countries_filter_{theme}'] = st.session_state[f'countries_{theme}'].Country[0]
 
-    # @st.cache_data
-    def load_one_theme_initial_plot(self, theme: EsgTheme | str) -> dict:
+    def load_one_theme_initial_plot(self, theme: EsgTheme | str, reason: str = 'load_initial_states') -> dict:
         """
         Load initial states of plots for one ESG target.
         """
-        one_theme_dict = {
-            f'{theme}_plot_1': (
-                self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme), 
-                self.generate_plots_as_pngs(self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme))
-            ),
-            f'{theme}_plot_2': (
-                self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme), 
-                self.generate_plots_as_pngs(self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme))
-            ),
-            f'{theme}_plot_3': (
-                self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"),
-                self.generate_plots_as_pngs(self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"))
-            )
-        }
+
+        if reason == 'load_initial_states':
+            one_theme_dict = {
+                f'{theme}_plot_1': self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme),
+                f'{theme}_plot_2': self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme), 
+                f'{theme}_plot_3': self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"),
+            }
+        elif reason == 'report':
+            one_theme_dict = {
+                f'{theme}_plot_1': self.generate_plots_as_pngs(self.visualizer.call_single_theme_companies_plot(st.session_state[f'df_to_show_{theme}'], theme)),
+                f'{theme}_plot_2': self.generate_plots_as_pngs(self.visualizer.call_single_theme_subsectors_plot(st.session_state[f'df_to_show_{theme}'], theme)),
+                f'{theme}_plot_3': self.generate_plots_as_pngs(self.visualizer.plot_years(st.session_state[f'year_df_{theme}'], f" {theme}"))
+            }
+
         return one_theme_dict
 
-    # @st.cache_data
     def load_session_states(self) -> None:
         """
         Load all initial session states for the app.
@@ -170,6 +167,11 @@ class HelperClass:
             st.session_state.country_count = basic_stats[1]
         if "company_count" not in st.session_state:
             st.session_state.company_count = basic_stats[2]
+
+        # UNIQUE SECTORS
+
+        if 'unique_sectors' not in st.session_state:
+            st.session_state['unique_sectors'] = self.data_loader.get_unique_sectors()
             
         # CARBON
         self.load_one_theme_session_state(EsgTheme.CARBON.value) 
@@ -188,30 +190,12 @@ class HelperClass:
             
         if 'plots' not in st.session_state:
             st.session_state['plots'] = {
-                'ov_plot_1': (
-                    self.visualizer.overview_plot_1(st.session_state['df_to_show']), 
-                    self.generate_plots_as_pngs(self.visualizer.overview_plot_1(st.session_state['df_to_show']))
-                ),
-                'ov_plot_2': (
-                    self.visualizer.overview_plot_2(st.session_state['df_to_show']), 
-                    self.generate_plots_as_pngs(self.visualizer.overview_plot_2(st.session_state['df_to_show']))
-                ),
-                'ov_plot_3': (
-                    self.visualizer.overview_plot_3(st.session_state['df_to_show']), 
-                    self.generate_plots_as_pngs(self.visualizer.overview_plot_3(st.session_state['df_to_show']))
-                ),
-                'ov_plot_4': (
-                    self.visualizer.overview_plot_4(st.session_state['df_to_show']), 
-                    self.generate_plots_as_pngs(self.visualizer.overview_plot_4(st.session_state['df_to_show']))
-                ),
-                'ov_plot_5': (
-                    self.visualizer.overview_plot_5(st.session_state['df_to_show']), 
-                    self.generate_plots_as_pngs(self.visualizer.overview_plot_5(st.session_state['df_to_show']))
-                ),
-                'ov_plot_6': (
-                    self.visualizer.plot_years(st.session_state['year_df']), 
-                    self.generate_plots_as_pngs(self.visualizer.plot_years(st.session_state['year_df']))
-                )
+                'ov_plot_1': self.visualizer.overview_plot_1(st.session_state['df_to_show']), 
+                'ov_plot_2': self.visualizer.overview_plot_2(st.session_state['df_to_show']), 
+                'ov_plot_3': self.visualizer.overview_plot_3(st.session_state['df_to_show']), 
+                'ov_plot_4': self.visualizer.overview_plot_4(st.session_state['df_to_show']), 
+                'ov_plot_5': self.visualizer.overview_plot_5(st.session_state['df_to_show']), 
+                'ov_plot_6': self.visualizer.plot_years(st.session_state['year_df']),
             }
             # CARBON
             st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.CARBON.value))
@@ -225,3 +209,30 @@ class HelperClass:
             st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.WASTE.value))
             # GENDER
             st.session_state['plots'].update(self.load_one_theme_initial_plot(EsgTheme.GENDER.value))
+
+    @st.cache_data
+    def load_report_elements(_self, df, year_df):
+
+        report_plots = {
+            'ov_plot_1': _self.generate_plots_as_pngs(_self.visualizer.overview_plot_1(df)),
+            'ov_plot_2': _self.generate_plots_as_pngs(_self.visualizer.overview_plot_2(df)),
+            'ov_plot_3': _self.generate_plots_as_pngs(_self.visualizer.overview_plot_3(df)),
+            'ov_plot_4': _self.generate_plots_as_pngs(_self.visualizer.overview_plot_4(df)),
+            'ov_plot_5': _self.generate_plots_as_pngs(_self.visualizer.overview_plot_5(df)),
+            'ov_plot_6': _self.generate_plots_as_pngs(_self.visualizer.plot_years(year_df))
+        }
+
+        # CARBON
+        report_plots.update(_self.load_one_theme_initial_plot(EsgTheme.CARBON.value, reason='report'))
+        # RENEWABLES
+        report_plots.update(_self.load_one_theme_initial_plot(EsgTheme.RENEWABLES.value, reason='report'))
+        # SUPPLIERS
+        report_plots.update(_self.load_one_theme_initial_plot(EsgTheme.SUPPLIERS.value, reason='report'))
+        # WATER
+        report_plots.update(_self.load_one_theme_initial_plot(EsgTheme.WATER.value, reason='report'))
+        # WASTE
+        report_plots.update(_self.load_one_theme_initial_plot(EsgTheme.WASTE.value, reason='report'))
+        # GENDER
+        report_plots.update(_self.load_one_theme_initial_plot(EsgTheme.GENDER.value, reason='report'))
+
+        return report_plots
