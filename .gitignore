@@ -4,3 +4,4 @@ src/__pycache__
 my_venv
 reports
 notebooks
+.python-version

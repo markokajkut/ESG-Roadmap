@@ -108,24 +108,30 @@ def overview_show_content():
         with st.form("report_generation", border=False):
             # Input field for report name
             report_name = st.text_input("Enter the report name", helper.generate_report_filename())
-            
-
             submitted_generate = st.form_submit_button("Generate Report")
 
         if submitted_generate:
-            
+
+            st.write(upload_date_range)
+            st.write(sector_selection)
+            st.write(year_range)
+            st.write(chosen_countries)
+
+            sector_cols = [
+                'sector name #1 (NAICS)',
+                'sector name #2 (NAICS)',
+                'sector name #3 (NAICS)',
+                'sector name #4 (NAICS)',
+                'sector name #5 (NAICS)',
+            ]
+
             df_report_subset = df_report[
                 (df_report['upload-date'] >= upload_date_range[0]) &
                 (df_report['upload-date'] <= upload_date_range[1]) &
-                (
-                    (df_report['sector name #1 (NAICS)'].isin(sector_selection)) |
-                    (df_report['sector name #2 (NAICS)'].isin(sector_selection)) |
-                    (df_report['sector name #3 (NAICS)'].isin(sector_selection)) |
-                    (df_report['sector name #4 (NAICS)'].isin(sector_selection)) |
-                    (df_report['sector name #5 (NAICS)'].isin(sector_selection))
-                ) &
+                (df_report[sector_cols].isin(sector_selection).any(axis=1)) &
                 (df_report['Country'].isin(chosen_countries))
             ]
+            
             year_df_report_subset = year_df_report[
                 (year_df_report['year'] >= year_range[0]) &
                 (year_df_report['year'] <= year_range[1])

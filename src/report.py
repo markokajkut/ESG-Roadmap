@@ -186,8 +186,8 @@ class ReportGenerator:
         self.pdf.set_font(self.FONT_FAMILY, 'BU', 12)
         self.pdf.cell(w=self.LOGO_WIDTH, h=0)
         # self.pdf.cell(w=0, h=10, text="Highlights", align="C", new_x="LMARGIN", new_y="NEXT")
-        top5_sectors = self.unique_sectors[self.unique_sectors['sector_name'].isin(self.filters['sector_selection'])].head(5)['sector_name']
-        top5_countries = self.unique_countries[self.unique_countries['Country'].isin(self.filters['countries'])].head(5)['Country']
+        top_sectors = self.unique_sectors[self.unique_sectors['sector_name'].isin(self.filters['sector_selection'])].head(5)['sector_name']
+        top_countries = self.unique_countries[self.unique_countries['Country'].isin(self.filters['countries'])].head(5)['Country']
         # highlights_text = (
         # f"* This report covers ESG targets announced in period between"
         # f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][0])} and"
@@ -204,12 +204,12 @@ class ReportGenerator:
             f"* This report covers ESG targets announced in period between "
             f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][0])} and "
             f"{(lambda d: d.strftime('%B %Y'))(self.filters['upload_date_range'][1])}\n"
-            f"* Top 5 sectors that appear on this report are:\n"
-            f"{', '.join(top5_sectors)}\n"
+            f"* Top sectors that appear on this report are:\n"
+            f"{', '.join(top_sectors)}\n"
             f"* The ESG announcements target years range from {self.filters['years_range'][0]} "
             f"and {self.filters['years_range'][1]}\n"
-            f"* Top 5 countries that appear on the report are:\n"
-            f"{', '.join(top5_countries)}"
+            f"* Top countries that appear on the report are:\n"
+            f"{', '.join(top_countries)}"
         )
 
 
