@@ -1,8 +1,10 @@
 import io
 import streamlit as st
+import pandas as pd
 from fpdf import FPDF
 from datetime import datetime
 from config import IMG_DIR
+from helpers import HelperClass
 
 
 class ReportGenerator:
@@ -515,3 +517,238 @@ class ReportGenerator:
         self.pdf.output(pdf_output)
         pdf_output.seek(0)  # Rewind to the start of the byte stream
         return pdf_output.getvalue()  # Return the PDF as bytes
+
+
+def delete_session_state_vars(*keys) -> None:
+    """
+    Delete specific keys from Streamlit session_state if they exist.
+
+    Args:
+        *keys: One or more string keys to delete from session state.
+    """
+    for key in keys:
+        if key in st.session_state:
+            del st.session_state[key]
+
+@st.fragment
+def report_form(helper: HelperClass) -> None:
+
+    if 'df_report' not in st.session_state:
+        st.session_state['df_report'] = st.session_state['df_to_show']
+    if 'year_df_report' not in st.session_state:
+        st.session_state['year_df_report'] = st.session_state['year_df']
+    if 'unlock_step_2' not in st.session_state:
+        st.session_state['unlock_step_2'] = False
+    if 'unlock_step_3' not in st.session_state:
+        st.session_state['unlock_step_3'] = False
+    if 'unlock_step_4' not in st.session_state:
+        st.session_state['unlock_step_4'] = False
+    if 'unlock_step_5' not in st.session_state:
+        st.session_state['unlock_step_5'] = False
+
+    subsectors_columns = [
+        'sector name #1 (NAICS)',
+        'sector name #2 (NAICS)',
+        'sector name #3 (NAICS)',
+        'sector name #4 (NAICS)',
+        'sector name #5 (NAICS)'
+    ]
+    
+    df_report = st.session_state['df_to_show']
+    year_df_report = st.session_state['year_df']
+
+    df_report_subset = st.session_state['df_report']  
+    year_df_report_subset = st.session_state['year_df_report']
+
+    # REPORT GENERATOR
+    st.subheader("Generate a PDF report")
+    
+    # RESET
+    reset_selection = st.button(
+        label="Reset Selection",
+        type="primary",
+        key="reset_selection_button",
+        use_container_width=True,
+        on_click=delete_session_state_vars,
+        args=[
+            "df_report",
+            "year_df_report",
+            "unlock_step_2",
+            "unlock_step_3",
+            "unlock_step_4",
+            "unlock_step_5",
+        ]
+    )
+    if reset_selection:
+        st.rerun(scope="fragment")
+
+    # STEP 1
+    # COUNTRIES SELECTION
+    st.write("1. Countries Selection")
+
+    countries_control_placeholder = st.empty()
+    chosen_countries_placeholder = st.empty()
+
+    countries_control = countries_control_placeholder.segmented_control("Selection Control", ["All", "Custom"], default="All", key="countries_control_widget")
+    if countries_control == "Custom":
+        chosen_countries = chosen_countries_placeholder.multiselect(
+            "Select Countries",
+            options=df_report['Country'].unique(),
+            default=df_report['Country'].value_counts().head(5).index.tolist()
+        )
+    else:
+        chosen_countries = df_report['Country'].unique()
+    
+    step_2_button_placeholder = st.empty()
+    if step_2_button_placeholder.button("Confirm Selection", key="step_2"):
+        st.session_state['unlock_step_2'] = True
+
+    # STEP 2
+    if st.session_state['unlock_step_2']:
+        countries_control_placeholder.success("Countries Selected!")
+        chosen_countries_placeholder.empty()
+        step_2_button_placeholder.empty()
+        # SECTOR SELECTION
+        st.write("2. Sectors Selection")
+        sector_selection_control_placeholder = st.empty()
+        sector_selection_placeholder = st.empty()
+        
+        sector_selection_control = sector_selection_control_placeholder.segmented_control("Selection Control", ["All", "Custom"], default="All", key="sector_selection_control_widget")
+        if sector_selection_control == "Custom":
+            chosen_countries_subset = df_report[df_report['Country'].isin(chosen_countries)]
+            sector_subset_unique = (
+                pd.Series(chosen_countries_subset[subsectors_columns].values.ravel())
+                .loc[lambda x: x != "*" & (x.notna()) & (~x.str.lower().eq("none"))]  # filter out '*', 'None'
+            )
+            sector_selection = sector_selection_placeholder.multiselect(
+                "Select Sector(s)",
+                sector_subset_unique.unique(),
+                default=sector_subset_unique.value_counts().head(5).index.tolist()
+            )
+        else:
+            sector_selection = pd.Series(df_report_subset[subsectors_columns].values.ravel())
+        
+        step_3_button_placeholder = st.empty()
+        if step_3_button_placeholder.button("Confirm Selection", key="step_3"):
+            st.session_state['unlock_step_3'] = True
+
+        # STEP 3
+        if st.session_state['unlock_step_3']:
+            sector_selection_control_placeholder.success("Subsectors Selected!")
+            sector_selection_placeholder.empty()
+            step_3_button_placeholder.empty()
+            # TARGET YEARS SELECTION    
+            st.write("3. ESG Target Years Range Selection")
+            target_years_control_placeholder = st.empty()
+            year_range_placeholder = st.empty()
+
+            target_years_control = target_years_control_placeholder.segmented_control("Selection Control", ["Whole Range", "Custom"], default="Whole Range", key="target_years_control_widget")
+            if target_years_control == "Custom":
+                year_range = year_range_placeholder.slider(
+                    "ESG Target Years Range",
+                    value=[year_df_report.year.unique().tolist()[-1], year_df_report.year.unique().tolist()[0]],
+                    min_value=year_df_report.year.unique().tolist()[-1],
+                    max_value=year_df_report.year.unique().tolist()[0]
+                )
+            else:
+                year_range = (year_df_report.year.unique().tolist()[-1], year_df_report.year.unique().tolist()[0])
+
+            step_4_button_placeholder = st.empty()
+            if step_4_button_placeholder.button("Confirm Selection", key="step_4"):
+                st.session_state['unlock_step_4'] = True
+
+            # STEP 4
+            if st.session_state['unlock_step_4']:
+                target_years_control_placeholder.success("ESG Target Years Range Selected!")
+                year_range_placeholder.empty()
+                step_4_button_placeholder.empty()
+                # UPLOAD DATE RANGE SELECTION
+                st.write("4. Upload Date Range Selection")
+                date_range_control_placeholder = st.empty()
+                upload_date_range_placeholder = st.empty()
+                date_range_control = date_range_control_placeholder.segmented_control("Selection Control", ["Whole Range", "Custom"], default="Whole Range", key="date_range_control_widget")
+                if date_range_control == "Custom":
+                    upload_date_range = upload_date_range_placeholder.date_input(
+                        "ESG Targets Upload Date Range",
+                        value=(df_report['upload-date'].min(), df_report['upload-date'].max()),
+                        min_value=df_report['upload-date'].min(),
+                        max_value=df_report['upload-date'].max()  
+                    )
+                else:
+                    upload_date_range = (
+                        df_report['upload-date'].min(),
+                        df_report['upload-date'].max()
+                    )
+                
+                step_5_button_placeholder = st.empty()
+                if step_5_button_placeholder.button("Confirm Selection", key="step_5"):
+                    st.session_state['unlock_step_5'] = True
+
+                # STEP 5
+                if st.session_state['unlock_step_5']:
+                    date_range_control_placeholder.success("ESG Target Upload Date Range Selected!")
+                    upload_date_range_placeholder.empty()
+                    step_5_button_placeholder.empty()
+                    with st.form("report_generation", border=False):
+                        # Input field for report name
+                        report_name = st.text_input("Enter the report name", helper.generate_report_filename())
+                        submitted_generate = st.form_submit_button("Generate Report", use_container_width=True)
+                    if submitted_generate:
+                        df_report_subset = df_report[
+                            (df_report['upload-date'] >= upload_date_range[0]) &
+                            (df_report['upload-date'] <= upload_date_range[1]) &
+                            (df_report["SentenceTargetYear"] >= year_range[0]) & 
+                            (df_report["SentenceTargetYear"] <= year_range[1]) &
+                            (
+                                (df_report['sector name #1 (NAICS)'].isin(sector_selection)) |
+                                (df_report['sector name #2 (NAICS)'].isin(sector_selection)) |
+                                (df_report['sector name #3 (NAICS)'].isin(sector_selection)) |
+                                (df_report['sector name #4 (NAICS)'].isin(sector_selection)) |
+                                (df_report['sector name #5 (NAICS)'].isin(sector_selection))
+                            ) &
+                            (df_report['Country'].isin(chosen_countries))
+                        ]
+
+                        year_df_report_subset = year_df_report[
+                            (year_df_report['year'] >= year_range[0]) &
+                            (year_df_report['year'] <= year_range[1])
+                        ]
+
+                        companies_countries_subsectors = (
+                            df_report_subset['Company'].nunique(),
+                            df_report_subset['Country'].nunique(),
+                            df_report_subset['sector name #1 (NAICS)'].nunique()
+                        )
+
+                        filters_dict = {
+                            'upload_date_range': upload_date_range,
+                            'sector_selection': sector_selection,
+                            'years_range': year_range,
+                            'countries': chosen_countries,
+                            'companies_countries_subsectors': companies_countries_subsectors
+                        }
+
+                        # Prepare plots as PNGs for report
+                        report_plots = helper.load_report_elements(df_report_subset, year_df_report_subset)
+                        report_generator = ReportGenerator(report_plots, filters_dict)
+                        # Generate the report
+                        pdf_bytes = report_generator.generate_report()
+                        
+                        # Provide a download button for the PDF
+                        st.download_button(
+                            label="Download Report",
+                            type="primary",
+                            data=pdf_bytes,
+                            file_name=f"{report_name}.pdf",
+                            mime="application/pdf",
+                            use_container_width=True,
+                            on_click=delete_session_state_vars,
+                            args=[
+                                "df_report",
+                                "year_df_report",
+                                "unlock_step_2",
+                                "unlock_step_3",
+                                "unlock_step_4",
+                                "unlock_step_5"
+                            ]
+                        )

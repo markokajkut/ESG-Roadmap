@@ -2,6 +2,7 @@ import math
 import time
 import base64
 import streamlit as st
+import pandas as pd
 from datetime import datetime
 from io import BytesIO
 from plotly.graph_objects import Figure
@@ -17,7 +18,7 @@ class HelperClass:
         self.loaded_df = self.data_loader.load_and_process()
         self.visualizer = Visualizer()
 
-    @st.experimental_fragment(run_every="1d")
+    @st.fragment(run_every="1d")
     def data_loading(self):
         with st.status("Fetching New Data...") as status:
             self.loaded_df = self.data_loader.load_and_process()
@@ -100,7 +101,7 @@ class HelperClass:
             st.session_state[f'df_to_show_{theme}'] = self.loaded_df[self.loaded_df[f'sentence-{theme}'] == 1].reset_index(drop=True)
         elif f'df_to_show_{theme}' not in st.session_state and 'df_to_show' in st.session_state:
             st.session_state[f'df_to_show_{theme}'] = st.session_state['df_to_show'][st.session_state['df_to_show'][f'sentence-{theme}'] == 1].reset_index(drop=True)
-            
+
         if f'year_df_{theme}' not in st.session_state:
             st.session_state[f'year_df_{theme}'] = self.data_loader.get_year_df_theme(theme)
             
@@ -140,24 +141,37 @@ class HelperClass:
         """
         Load all initial session states for the app.
         """
-        # OVERVIEW
+        # OVERVIEW DF (FULL DF)
         if 'df_to_show' not in st.session_state:
             st.session_state['df_to_show'] = self.loaded_df
-            
+        # YEAR DF (UNIQUE ESG TARGET YEARS)
         if 'year_df' not in st.session_state:
             st.session_state['year_df'] = self.data_loader.get_year_df()
-            
+        # UNIQUE COUNTRIES
         if 'countries' not in st.session_state:
             st.session_state['countries'] = self.data_loader.get_unique_countries()
-            
+        # UNIQUE SECTORS
+        if 'unique_sectors' not in st.session_state:
+            st.session_state['unique_sectors'] = self.data_loader.get_unique_sectors()
+        # ESG TARGETS UPLOAD DATE RANGE
+        if 'upload_date_range' not in st.session_state:
+            st.session_state['upload_date_range'] = (
+                st.session_state['df_to_show']['upload-date'].min(), 
+                st.session_state['df_to_show']['upload-date'].max()
+            )
+
+        # FILTERS
+        if 'selected_countries_filter' not in st.session_state:
+            st.session_state['selected_countries_filter'] = st.session_state['countries'].head(5).Country
+        if 'selected_sectors_filter' not in st.session_state:
+            st.session_state['selected_sectors_filter'] = st.session_state['unique_sectors'].value_counts().head(5).index.tolist()
         if 'year_range_filter' not in st.session_state:
             st.session_state['year_range_filter'] = (
                 st.session_state['year_df'].year.unique().tolist()[-1], 
                 st.session_state['year_df'].year.unique().tolist()[0]
             )
-        
-        if 'selected_countries_filter' not in st.session_state:
-            st.session_state['selected_countries_filter'] = st.session_state['countries'].Country[0]
+        if 'upload_date_range_filter' not in st.session_state:
+            st.session_state['upload_date_range_filter'] = st.session_state['upload_date_range']
 
         # BASIC STATS
         basic_stats = self.data_loader.get_basic_stats()
@@ -167,11 +181,6 @@ class HelperClass:
             st.session_state.country_count = basic_stats[1]
         if "company_count" not in st.session_state:
             st.session_state.company_count = basic_stats[2]
-
-        # UNIQUE SECTORS
-
-        if 'unique_sectors' not in st.session_state:
-            st.session_state['unique_sectors'] = self.data_loader.get_unique_sectors()
             
         # CARBON
         self.load_one_theme_session_state(EsgTheme.CARBON.value) 
@@ -236,3 +245,93 @@ class HelperClass:
         report_plots.update(_self.load_one_theme_initial_plot(EsgTheme.GENDER.value, reason='report'))
 
         return report_plots
+    
+    def filter_data(self, target: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+            
+        df = st.session_state['df_to_show']
+        year_df = st.session_state['year_df']
+        unique_countries = st.session_state['countries']
+        unique_sectors = st.session_state['unique_sectors']
+
+        df_subset = df
+        year_df_subset = year_df
+
+        with st.form("filter_data"):
+            chosen_countries = st.multiselect(
+                "Select Countries",
+                options=unique_countries.Country,
+                default=unique_countries.head(5).Country
+            )
+            sector_selection = st.multiselect(
+                "Select Sector(s)",
+                unique_sectors['sector_name'],
+                default=unique_sectors.head(5)['sector_name']
+            )
+            year_range = st.slider(
+                "ESG Target Years Range",
+                value=[year_df.year.unique().tolist()[-1], year_df.year.unique().tolist()[0]],
+                min_value=year_df.year.unique().tolist()[-1],
+                max_value=year_df.year.unique().tolist()[0]
+            )
+            upload_date_range = st.date_input(
+                "ESG Targets Upload Date Range",
+                value=(df['upload-date'].min(), df['upload-date'].max()),
+                min_value=df['upload-date'].min(),
+                max_value=df['upload-date'].max()  
+            )
+            submitted = st.form_submit_button("Submit")
+            info = st.empty()
+            info.warning("No Filters Applied.")
+            if submitted:
+                info.success("Filters Applied!")
+                st.session_state['year_range_filter'] = (year_range[0], year_range[1])
+                st.session_state['selected_countries_filter'] = chosen_countries
+                st.session_state['selected_sectors_filter'] = sector_selection
+                st.session_state['upload_date_range_filter'] = upload_date_range
+
+                df_subset = df[
+                    (df['upload-date'] >= upload_date_range[0]) &
+                    (df['upload-date'] <= upload_date_range[1]) &
+                    (df['SentenceTargetYear'] >= year_range[0]) & 
+                    (df['SentenceTargetYear'] <= year_range[1]) &
+                    (
+                        (df['sector name #1 (NAICS)'].isin(sector_selection)) |
+                        (df['sector name #2 (NAICS)'].isin(sector_selection)) |
+                        (df['sector name #3 (NAICS)'].isin(sector_selection)) |
+                        (df['sector name #4 (NAICS)'].isin(sector_selection)) |
+                        (df['sector name #5 (NAICS)'].isin(sector_selection))
+                    ) &
+                    (df['Country'].isin(chosen_countries))
+                ]
+
+                year_df_subset = year_df[
+                    (year_df['year'] >= year_range[0]) &
+                    (year_df['year'] <= year_range[1])
+                ]
+        
+        with st.columns(3)[1]:
+            reset_filters = st.button(
+                label="Reset Filters",
+                type="primary",
+                key="reset_filters_button",
+                use_container_width=True,
+            )
+        if reset_filters:
+            info.empty()
+            df_subset = df
+            year_df_subset = year_df
+
+        return df_subset, year_df_subset
+
+                
+                # df_sub = st.session_state['df_to_show'][
+                #     (st.session_state['df_to_show']["SentenceTargetYear"] >= st.session_state['year_range_filter'][0]) & 
+                #     (st.session_state['df_to_show']["SentenceTargetYear"] <= st.session_state['year_range_filter'][1]) &
+                #     (st.session_state['df_to_show']['Country'].isin(st.session_state['selected_countries_filter']))
+                # ]
+                # df = df_sub
+                # year_df_sub = st.session_state['year_df'][
+                #     (st.session_state['year_df']['year'] >= st.session_state['year_range_filter'][0]) & 
+                #     (st.session_state['year_df']['year'] <= st.session_state['year_range_filter'][1])
+                # ].reset_index(drop=True)
+                # year_df = year_df_sub

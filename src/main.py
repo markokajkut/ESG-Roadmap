@@ -195,7 +195,7 @@ def main():
     pages = {
         "": [st.Page(page_content, title="Home", default=True, icon=":material/home:")],
         "ESG Overview": [st.Page(SRC_DIR / "navigation/overview.py", title="Overview", icon=":material/data_thresholding:")],
-        "Single Themes Overview": [
+        "Single Targets Overview": [
             st.Page(SRC_DIR / "navigation/carbon.py", title="Carbon Emissions", icon=":material/factory:"),
             st.Page(SRC_DIR / "navigation/renewables.py", title="Renewables", icon=":material/autorenew:"),
             st.Page(SRC_DIR / "navigation/suppliers.py", title="Supply Chain", icon=":material/local_shipping:"),

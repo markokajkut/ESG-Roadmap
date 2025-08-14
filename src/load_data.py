@@ -155,20 +155,42 @@ class DataLoader:
         return self.db_connection.query(query, ttl="1d", show_spinner=False)
     
     def get_unique_sectors(self) -> pd.DataFrame:
+        # query = f"""
+        #     SELECT DISTINCT sector_name, COUNT(*) AS occurrences
+        #     FROM (
+        #         SELECT `sector name #1 (NAICS)` AS sector_name FROM `{self.db_view}`
+        #         UNION
+        #         SELECT `sector name #2 (NAICS)` FROM `{self.db_view}`
+        #         UNION
+        #         SELECT `sector name #3 (NAICS)` FROM `{self.db_view}`
+        #         UNION
+        #         SELECT `sector name #4 (NAICS)` FROM `{self.db_view}`
+        #         UNION
+        #         SELECT `sector name #5 (NAICS)` FROM `{self.db_view}`
+        #     ) AS all_sectors
+        #     WHERE sector_name IS NOT NULL
+        #     AND sector_name != '*'
+        #         AND LOWER(sector_name) != 'none'    
+        #     GROUP BY sector_name
+        #     ORDER BY occurrences DESC;
+        # """
+
         query = f"""
-            SELECT DISTINCT sector_name, COUNT(*) AS occurrences
+            SELECT sector_name, COUNT(*) AS occurrences
             FROM (
                 SELECT `sector name #1 (NAICS)` AS sector_name FROM `{self.db_view}`
-                UNION
+                UNION ALL
                 SELECT `sector name #2 (NAICS)` FROM `{self.db_view}`
-                UNION
+                UNION ALL
                 SELECT `sector name #3 (NAICS)` FROM `{self.db_view}`
-                UNION
+                UNION ALL
                 SELECT `sector name #4 (NAICS)` FROM `{self.db_view}`
-                UNION
+                UNION ALL
                 SELECT `sector name #5 (NAICS)` FROM `{self.db_view}`
             ) AS all_sectors
             WHERE sector_name IS NOT NULL
+            AND sector_name != '*'
+            AND TRIM(LOWER(sector_name)) != 'none'
             GROUP BY sector_name
             ORDER BY occurrences DESC;
         """
