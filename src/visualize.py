@@ -77,7 +77,7 @@ class Visualizer:
                         text=f'<b>{df.iloc[1, i]:.2f}%</b>' if box_format == "float_ticks" else f'<b>{int(df.iloc[1, i])}%</b>',
                         font=dict(
                             family=self.font_style,
-                            size=18
+                            size=20
                         ),
                         align="center",
                         showarrow=False,
@@ -95,7 +95,7 @@ class Visualizer:
                         text=f'<b>{int(df.iloc[0, i])}</b>',
                         font=dict(
                             family=self.font_style,
-                            size=18
+                            size=20
                         ),
                         yanchor='bottom',
                         showarrow=False,
@@ -108,14 +108,14 @@ class Visualizer:
                 title=dict(
                     font=dict(
                         family=self.font_style,
-                        size=16
+                        size=18
                     ),
                     text=f'<b>{plot_title}</b>'
                 ),
                 xaxis=dict(
                     tickfont=dict(
                         family=self.font_style,
-                        size=16
+                        size=18
                     ),
                     tickmode="array",
                     tickvals=df.columns,
@@ -134,7 +134,7 @@ class Visualizer:
                     ticksuffix="%",
                     tickfont=dict(
                         family=self.font_style,
-                        size=14
+                        size=16
                     )
                 ),
                 yaxis2=dict(
@@ -147,7 +147,7 @@ class Visualizer:
                     nticks=5,
                     tickfont=dict(
                         family=self.font_style,
-                        size=14
+                        size=16
                     )
                 ),
                 showlegend=False,
@@ -235,7 +235,7 @@ class Visualizer:
                         text=f'<b>{int(df.iloc[0, i])}</b>',
                         font=dict(
                             family=self.font_style,
-                            size=16
+                            size=12
                         ),
                         yanchor='bottom',
                         showarrow=False,
@@ -248,7 +248,7 @@ class Visualizer:
                 title=dict(
                     font=dict(
                         family=self.font_style,
-                        size=16
+                        size=18
                     ),
                     text=f'<b>{plot_title}</b>'
                 ),
@@ -262,7 +262,8 @@ class Visualizer:
                     ticktext=["<b>"+tick.replace(' ', '<br>')+"</b>" for tick in df.columns],
                     tickwidth=3,
                     ticklabelposition="outside",
-                    ticklen=33
+                    ticklen=33,
+                    tickangle=0
                 ),
                 yaxis=dict(
                     showgrid=False,
@@ -343,7 +344,7 @@ class Visualizer:
                         text=f'<b>{df.iloc[1, i]:.2f}%</b>' if box_format == "float_ticks" else f'<b>{int(df.iloc[1, i])}%</b>',
                         font=dict(
                             family=self.font_style,
-                            size=18
+                            size=20
                         ),
                         align="center",
                         showarrow=False,
@@ -357,14 +358,14 @@ class Visualizer:
                 title=dict(
                     font=dict(
                         family=self.font_style,
-                        size=16
+                        size=18
                     ),
                     text=f'<b>{plot_title}</b>'
                 ),
                 xaxis=dict(
                     tickfont=dict(
                         family=self.font_style,
-                        size=16
+                        size=18
                     ),
                     tickmode="array",
                     tickvals=df.columns,
@@ -383,7 +384,7 @@ class Visualizer:
                     ticksuffix="%",
                     tickfont=dict(
                         family=self.font_style,
-                        size=14
+                        size=16
                     )
                 ),
                 showlegend=False,
@@ -398,14 +399,10 @@ class Visualizer:
         """
         Years scatter plot with connected lines
         """
-        try:
-            if len(df) > 15:
-                annotate_all = False
-                x_font = 12
-            else:
-                annotate_all = True
-                x_font = 12
-                
+        try:            
+            # First sort chronologically
+            df = df.sort_values(by='year', ascending=True).reset_index(drop=True)
+
             fig = go.Figure()
                 
             fig.add_trace(
@@ -421,53 +418,52 @@ class Visualizer:
             )
 
             annotations1 = []
-            if annotate_all == True:
-                for _, row in df.iterrows():
+            last_year = None
+            last_value = None
 
-                    annotations1.append(
-                        dict(
-                            x=row['year'],
-                            y=row['Percentage'],
-                            xref="x",
-                            yref="y",
-                            text=f"{row['Percentage']}%",
-                            font=dict(
-                                family=self.font_style,
-                                size=14,
-                                color='rgba(0, 0, 0, 1)'
-                            ),
-                            showarrow=False,
-                            yshift=25,
-                            opacity=1,
-                        )
-                    )
-            else:
-                for _, row in df[df['Percentage'] > 1.5*df['Percentage'].mean()].iterrows():
+            for _, row in df.iterrows():
+                year = row["year"]
+                value = row["Percentage"]
 
-                    annotations1.append(
-                        dict(
-                            x=row['year'],
-                            y=row['Percentage'],
-                            xref="x",
-                            yref="y",
-                            text=f"{row['Percentage']}%",
-                            font=dict(
-                                family=self.font_style,
-                                size=12,
-                                color='rgba(0, 0, 0, 1)'
-                            ),
-                            showarrow=False,
-                            yshift=25,
-                            opacity=1,
+                # only annotate points above threshold
+                if value > 1.5 * df["Percentage"].mean():
+                    if last_year is not None and year - last_year == 1:
+                        # consecutive -> keep only the higher
+                        if value > last_value:
+                            # replace last annotation with current one
+                            annotations1[-1] = dict(
+                                x=year,
+                                y=value,
+                                text=f"{value}%",
+                                font=dict(family=self.font_style, size=14, color="rgba(0,0,0,1)"),
+                                showarrow=False,
+                                yshift=25,
+                                opacity=1,
+                            )
+                            last_year, last_value = year, value
+                        # else: do nothing (keep the previous one)
+                    else:
+                        # not consecutive, safe to add
+                        annotations1.append(
+                            dict(
+                                x=year,
+                                y=value,
+                                text=f"{value}%",
+                                font=dict(family=self.font_style, size=14, color="rgba(0,0,0,1)"),
+                                showarrow=False,
+                                yshift=25,
+                                opacity=1,
+                            )
                         )
-                    )
+                        last_year, last_value = year, value
+           
 
             # Create layout
             fig.update_layout(
                 title=dict(
                     font=dict(
                         family=self.font_style,
-                        size=16
+                        size=18
                     ),
                     text=f'<b>Distinct<i>{theme}</i> targets percentage per year</b>'
                 ),
@@ -475,12 +471,12 @@ class Visualizer:
                     showgrid=False,
                     tickfont=dict(
                         family=self.font_style,
-                        size=x_font
+                        size=14
                     ),
                     range=[df['year'].min()-1, df['year'].max()+1],
                     tickmode="array",
-                    tickangle=45,
-                    tickvals=df["year"],
+                    tickangle=90,
+                    tickvals=df["year"][::2] if len(df['year']) > 20 else df["year"],  # every 2nd year,
                 ),
                 yaxis=dict(
                     showgrid=False,
@@ -490,14 +486,14 @@ class Visualizer:
                     ticksuffix="%",
                     tickfont=dict(
                         family=self.font_style,
-                        size=14
+                        size=10
                     )
                 ),
                 showlegend=False,
                 annotations=annotations1
             )
 
-            return fig.update_layout(width=1580, height=450)
+            return fig
         except:
             return go.Figure()
 
@@ -532,7 +528,7 @@ class Visualizer:
                         text=f'<b>{row["Percentage"]}</b>%',
                         font=dict(
                             family=self.font_style,
-                            size=18
+                            size=14
                         ),
                         align="right",
                         xshift=35,
@@ -542,33 +538,33 @@ class Visualizer:
                 )
 
             fig.update_layout(
-                    title=dict(
-                        font=dict(
-                            family=self.font_style,
-                            size=16
-                        ),
-                        text=f'<b>Top 10 companies with their <i>{theme}</i> targets count</b>'
+                title=dict(
+                    font=dict(
+                        family=self.font_style,
+                        size=16
                     ),
-                    xaxis=dict(
-                        showgrid=False,
-                        tickfont=dict(
-                            family=self.font_style,
-                            size=14
-                        ),
-                        ticksuffix="%"
+                    text=f'<b>Top 10 companies with their <i>{theme}</i> targets count</b>'
+                ),
+                xaxis=dict(
+                    showgrid=False,
+                    tickfont=dict(
+                        family=self.font_style,
+                        size=14
                     ),
-                    yaxis=dict(
-                        showgrid=False,
-                        side="left",
-                        autorange="reversed",
-                        tickfont=dict(
-                            family=self.font_style,
-                            size=14
-                        )
-                    ),
-                    showlegend=False,
-                    annotations=annotations1,
-                )
+                    ticksuffix="%"
+                ),
+                yaxis=dict(
+                    showgrid=False,
+                    side="left",
+                    autorange="reversed",
+                    tickfont=dict(
+                        family=self.font_style,
+                        size=14
+                    )
+                ),
+                showlegend=False,
+                annotations=annotations1,
+            )
             
             return fig
         except:
@@ -628,6 +624,7 @@ class Visualizer:
                         size=x_font
                     ),
                     tickmode="array",
+                    tickangle=0,
                     tickvals=df.index,
                     ticktext=["<b>"+tick.replace(' ', '<br>')+"</b>" for tick in df.index],
                     tickwidth=3,
@@ -781,7 +778,7 @@ class Visualizer:
             # max_y_percent = round(chart_df.iloc[1, 0] + np.median(chart_df.iloc[1, :].values), 0)
             # max_y_values = round(chart_df.iloc[0, 0] + np.median(chart_df.iloc[0, :].values), 0)
                 
-            fig = self.bar_plot_2(chart_df, "Top 10 companies in terms of distinct targets count and %", 14, "integer_ticks")
+            fig = self.bar_plot_2(chart_df, "Top 10 companies in terms of distinct targets count and %", 12, "integer_ticks")
             return fig
         except:
             return go.Figure()
@@ -806,7 +803,7 @@ class Visualizer:
             # max_y_percent = round(chart_df.iloc[1, 0] + np.median(chart_df.iloc[1, :].values), 0)
             # max_y_values = round(chart_df.iloc[0, 0] + np.median(chart_df.iloc[0, :].values), 0)
 
-            fig = self.bar_plot_2(chart_df, "Top 10 subsectors in terms of distinct targets count and %", 14, "integer_ticks")
+            fig = self.bar_plot_2(chart_df, "Top 10 subsectors in terms of distinct targets count and %", 10, "integer_ticks")
             return fig
         except:
             return go.Figure()

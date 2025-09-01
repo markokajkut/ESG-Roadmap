@@ -2,6 +2,8 @@ import streamlit as st
 from load_data import DataLoader
 from helpers import HelperClass
 from visualize import Visualizer
+from report import report_form
+from enums import EsgTheme
 
 data_loader = DataLoader()
 helper = HelperClass()
@@ -31,50 +33,18 @@ def gender_show_content():
     df = st.session_state['df_to_show_gender']
     year_df = st.session_state['year_df_gender']
     
+    # REPORT FORM
     with st.sidebar:
-            
-        st.subheader("Filter the data")
-        
-        with st.form("filter_data"):
-            year_range = st.slider(
-                "Select year range",
-                value=[st.session_state['year_df_gender'].year.unique().tolist()[-1], st.session_state['year_df_gender'].year.unique().tolist()[0]],
-                min_value=st.session_state['year_df_gender'].year.unique().tolist()[-1],
-                max_value=st.session_state['year_df_gender'].year.unique().tolist()[0]
-            )
-            chosen_countries = st.multiselect(
-                "Select countries",
-                options=st.session_state['countries_gender'].Country,
-                default=st.session_state['countries_gender'].Country[0]
-            )
-            submitted = st.form_submit_button("Submit")
-            
+        report_form(helper)
+
+    # DATA FILTER
+    st.subheader("Filter the data")
+    df, year_df = helper.filter_data(target=EsgTheme.GENDER.value)
     
-    if submitted:
-        
-        st.session_state['year_range_filter_gender'] = (year_range[0], year_range[1])
-        st.session_state['selected_countries_filter_gender'] = chosen_countries
-        
-        df_sub = st.session_state['df_to_show_gender'][
-            (st.session_state['df_to_show_gender']["SentenceTargetYear"] >= st.session_state['year_range_filter_gender'][0]) & 
-            (st.session_state['df_to_show_gender']["SentenceTargetYear"] <= st.session_state['year_range_filter_gender'][1]) &
-            (st.session_state['df_to_show_gender']['Country'].isin(st.session_state['selected_countries_filter_gender']))
-        ]
-        df = df_sub
-        year_df_sub = st.session_state['year_df_gender'][
-            (st.session_state['year_df_gender']['year'] >= st.session_state['year_range_filter_gender'][0]) & 
-            (st.session_state['year_df_gender']['year'] <= st.session_state['year_range_filter_gender'][1])
-        ].reset_index(drop=True)
-        year_df = year_df_sub
-    
-    # st.markdown(f"*{len(df)} records*")
-    # st.dataframe(df)
-    # st.write(st.session_state)
-    # st.dataframe(year_df)
-    
-    gender_plot_1 = visualizer.call_single_theme_companies_plot(df, "gender")
-    gender_plot_2 = visualizer.call_single_theme_subsectors_plot(df, "gender")
-    gender_plot_3 = visualizer.plot_years(year_df, " gender")
+    # PLOTS
+    gender_plot_1 = visualizer.call_single_theme_companies_plot(df, EsgTheme.GENDER.value)
+    gender_plot_2 = visualizer.call_single_theme_subsectors_plot(df, EsgTheme.GENDER.value)
+    gender_plot_3 = visualizer.plot_years(year_df, f" {EsgTheme.GENDER.value}")
     
     plots_dict = {
         'gender_plot_1': (gender_plot_1, helper.generate_plots_as_pngs(gender_plot_1)),

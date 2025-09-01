@@ -2,6 +2,8 @@ import streamlit as st
 from load_data import DataLoader
 from helpers import HelperClass
 from visualize import Visualizer
+from report import report_form
+from enums import EsgTheme
 
 data_loader = DataLoader()
 helper = HelperClass()
@@ -31,50 +33,18 @@ def suppliers_show_content():
     df = st.session_state['df_to_show_suppliers']
     year_df = st.session_state['year_df_suppliers']
     
+    # REPORT FORM
     with st.sidebar:
+        report_form(helper)
             
-        st.subheader("Filter the data")
-        
-        with st.form("filter_data"):
-            year_range = st.slider(
-                "Select year range",
-                value=[st.session_state['year_df_suppliers'].year.unique().tolist()[-1], st.session_state['year_df_suppliers'].year.unique().tolist()[0]],
-                min_value=st.session_state['year_df_suppliers'].year.unique().tolist()[-1],
-                max_value=st.session_state['year_df_suppliers'].year.unique().tolist()[0]
-            )
-            chosen_countries = st.multiselect(
-                "Select countries",
-                options=st.session_state['countries_suppliers'].Country,
-                default=st.session_state['countries_suppliers'].Country[0]
-            )
-            submitted = st.form_submit_button("Submit")
-            
+    # DATA FILTER
+    st.subheader("Filter the data")
+    df, year_df = helper.filter_data(target=EsgTheme.SUPPLIERS.value)
     
-    if submitted:
-        
-        st.session_state['year_range_filter_suppliers'] = (year_range[0], year_range[1])
-        st.session_state['selected_countries_filter_suppliers'] = chosen_countries
-        
-        df_sub = st.session_state['df_to_show_suppliers'][
-            (st.session_state['df_to_show_suppliers']["SentenceTargetYear"] >= st.session_state['year_range_filter_suppliers'][0]) & 
-            (st.session_state['df_to_show_suppliers']["SentenceTargetYear"] <= st.session_state['year_range_filter_suppliers'][1]) &
-            (st.session_state['df_to_show_suppliers']['Country'].isin(st.session_state['selected_countries_filter_suppliers']))
-        ]
-        df = df_sub
-        year_df_sub = st.session_state['year_df_suppliers'][
-            (st.session_state['year_df_suppliers']['year'] >= st.session_state['year_range_filter_suppliers'][0]) & 
-            (st.session_state['year_df_suppliers']['year'] <= st.session_state['year_range_filter_suppliers'][1])
-        ].reset_index(drop=True)
-        year_df = year_df_sub
-    
-    # st.markdown(f"*{len(df)} records*")
-    # st.dataframe(df)
-    # st.write(st.session_state)
-    # st.dataframe(year_df)
-    
-    suppliers_plot_1 = visualizer.call_single_theme_companies_plot(df, "suppliers")
-    suppliers_plot_2 = visualizer.call_single_theme_subsectors_plot(df, "suppliers")
-    suppliers_plot_3 = visualizer.plot_years(year_df, " suppliers")
+    # PLOTS
+    suppliers_plot_1 = visualizer.call_single_theme_companies_plot(df, EsgTheme.SUPPLIERS.value)
+    suppliers_plot_2 = visualizer.call_single_theme_subsectors_plot(df, EsgTheme.SUPPLIERS.value)
+    suppliers_plot_3 = visualizer.plot_years(year_df, f" {EsgTheme.SUPPLIERS.value}")
     
     plots_dict = {
         'suppliers_plot_1': (suppliers_plot_1, helper.generate_plots_as_pngs(suppliers_plot_1)),

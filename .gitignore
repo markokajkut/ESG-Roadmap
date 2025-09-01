@@ -1,7 +1,6 @@
 src/__pycache__
+src/testing.ipynb
+
+my_venv
 .streamlit
 .env
-my_venv
-reports
-notebooks
-.python-version
