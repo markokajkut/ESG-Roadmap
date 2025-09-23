@@ -1,6 +1,8 @@
 src/__pycache__
 src/testing.ipynb
 
+src/monitor.py
+
 my_venv
 .streamlit
 .env

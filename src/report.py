@@ -5,16 +5,19 @@ from fpdf import FPDF
 from datetime import datetime
 from config import IMG_DIR
 from helpers import HelperClass
+from variables import VariableLoader
+from load_data import get_data_loader
 from fpdf.svg import SVGImage
 
+data_loader = get_data_loader()
 
 class ReportGenerator:
     def __init__(self, plot_items, filters):
         self.pdf = FPDF("L", "mm", "A4")
         self.plot_items = plot_items
         self.filters = filters
-        self.unique_sectors = st.session_state['unique_sectors']
-        self.unique_countries = st.session_state['countries']
+        self.unique_sectors = data_loader.get_unique_sectors()
+        self.unique_countries = data_loader.get_unique_countries()
         self.WIDTH = 297
         self.HEIGHT = 210
         self.PLOT_WIDTH = 180
@@ -39,7 +42,7 @@ class ReportGenerator:
         # Format it as "Month Year"
         formatted_date = datetime.now().strftime("%B %Y")
         return formatted_date.strip()
-
+    
     @staticmethod
     def get_current_date() -> str:
         """
@@ -532,12 +535,11 @@ def delete_session_state_vars(*keys) -> None:
             del st.session_state[key]
 
 @st.fragment
-def report_form(helper: HelperClass) -> None:
+def report_form(df, year_df, helper: HelperClass, variable_loader: VariableLoader) -> None:
 
-    if 'df_report' not in st.session_state:
-        st.session_state['df_report'] = st.session_state['df_to_show']
-    if 'year_df_report' not in st.session_state:
-        st.session_state['year_df_report'] = st.session_state['year_df']
+    # Base step (0%)
+    progress_placeholder.progress(progress, text="Step 1: Countries Selection")
+
     if 'unlock_step_2' not in st.session_state:
         st.session_state['unlock_step_2'] = False
     if 'unlock_step_3' not in st.session_state:
@@ -555,11 +557,17 @@ def report_form(helper: HelperClass) -> None:
         'sector name #5 (NAICS)'
     ]
     
-    df_report = st.session_state['df_to_show']
-    year_df_report = st.session_state['year_df']
+    df_report = df
+    year_df_report = year_df
 
-    df_report_subset = st.session_state['df_report']  
-    year_df_report_subset = st.session_state['year_df_report']
+    df_report_subset = df_report  
+    year_df_report_subset = year_df_report
+    
+    # df_report = st.session_state['df_to_show']
+    # year_df_report = st.session_state['year_df']
+
+    # df_report_subset = st.session_state['df_report']  
+    # year_df_report_subset = st.session_state['year_df_report']
 
     # REPORT GENERATOR
     st.subheader("Generate a PDF report")
@@ -669,7 +677,12 @@ def report_form(helper: HelperClass) -> None:
                 st.write("4. Upload Date Range Selection")
                 date_range_control_placeholder = st.empty()
                 upload_date_range_placeholder = st.empty()
-                date_range_control = date_range_control_placeholder.segmented_control("Selection Control", ["Whole Range", "Custom"], default="Whole Range", key="date_range_control_widget")
+                date_range_control = date_range_control_placeholder.segmented_control(
+                    "Selection Control", 
+                    ["Whole Range", "Custom"], 
+                    default="Whole Range", 
+                    key="date_range_control_widget"
+                )
                 if date_range_control == "Custom":
                     upload_date_range = upload_date_range_placeholder.date_input(
                         "ESG Targets Upload Date Range",
@@ -731,11 +744,30 @@ def report_form(helper: HelperClass) -> None:
                             'companies_countries_subsectors': companies_countries_subsectors
                         }
 
+                        progress_placeholder = st.empty()
+                        progress = 0
+                        # Base step (0%)
+                        progress_placeholder.progress(progress)
+
+                        # Step 1 (40%)
                         # Prepare plots as PNGs for report
-                        report_plots = helper.load_report_elements(df_report_subset, year_df_report_subset)
+                        report_plots = variable_loader.load_report_elements(df_report_subset, year_df_report_subset)
+                        progress = 40
+                        progress_placeholder.progress(progress)
+
+                        # Step 2 (70%)
+                        # Initialize report generator
                         report_generator = ReportGenerator(report_plots, filters_dict)
+                        progress = 60
+                        progress_placeholder.progress(progress)
+
+                        # Step 3 (100%)
                         # Generate the report
                         pdf_bytes = report_generator.generate_report()
+                        progress = 100
+                        progress_placeholder.progress(progress)
+
+                        progress_placeholder.success("Report Ready!")
                         
                         # Provide a download button for the PDF
                         st.download_button(
@@ -755,3 +787,9 @@ def report_form(helper: HelperClass) -> None:
                                 "unlock_step_5"
                             ]
                         )
+
+    return df_report_subset, year_df_report_subset
+
+@st.cache_resource(show_spinner=False)
+def get_report_generator():
+    return ReportGenerator()

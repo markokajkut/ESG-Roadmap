@@ -1,21 +1,26 @@
 import base64
 import streamlit as st
 from datetime import datetime
-from helpers import HelperClass
+from load_data import get_data_loader
+from helpers import get_helper
+from variables import get_variable_loader
 from config import IMG_DIR, SRC_DIR
 from setup import setup
 
 # Initialize setup actions
 setup()
-# Initialize helper object
-helper_class = HelperClass()
-
+# Initialize objects
+data_loader = get_data_loader()
+helper = get_helper()
+variable_loader = get_variable_loader()
 
 def page_content():
 
-    helper_class.load_session_states()
-    helper_class.add_logo()
-    
+    # helper_class.load_session_states()
+    helper.add_logo()
+    variable_loader.load_initial_plots()
+    sector_count, country_count, company_count = data_loader.get_basic_stats()
+
     st.html(
         """
         <h2 style="text-align: center; font-size: 30px;">
@@ -63,7 +68,7 @@ def page_content():
                         <img src="data:image/jpeg;base64,{base64_string}" style="width: 50px; height: 50px;">
                     </div>
                     <div style="margin-left: 50px; font-size: 25px;">
-                        <i>{st.session_state.company_count}</i>
+                        <i>{company_count}</i>
                     </div>
                 </div>
                 '''
@@ -81,7 +86,7 @@ def page_content():
                         <img src="data:image/jpeg;base64,{base64_string}" style="width: 50px; height: 50px;">
                     </div>
                     <div style="margin-left: 50px; font-size: 25px;">
-                        <i>{st.session_state.country_count}</i>
+                        <i>{country_count}</i>
                     </div>
                 </div>
                 '''
@@ -99,7 +104,7 @@ def page_content():
                         <img src="data:image/jpeg;base64,{base64_string}" style="width: 50px; height: 50px;">
                     </div>
                     <div style="margin-left: 50px; font-size: 25px;">
-                        <i>{st.session_state.sector_count}</i>
+                        <i>{sector_count}</i>
                     </div>
                 </div>
                 '''
