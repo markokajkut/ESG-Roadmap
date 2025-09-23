@@ -16,10 +16,14 @@ variable_loader = get_variable_loader()
 
 def page_content():
 
-    # helper_class.load_session_states()
     helper.add_logo()
     variable_loader.load_initial_plots()
     sector_count, country_count, company_count = data_loader.get_basic_stats()
+
+    # new_data_status_placeholder = st.sidebar.empty()
+    # with new_data_status_placeholder:
+    #     new_data = data_loader.fetch_new_data_periodically(new_data_status_placeholder)
+    #     variable_loader.loaded_df = new_data
 
     st.html(
         """

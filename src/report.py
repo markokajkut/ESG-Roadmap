@@ -7,7 +7,6 @@ from config import IMG_DIR
 from helpers import HelperClass
 from variables import VariableLoader
 from load_data import get_data_loader
-from fpdf.svg import SVGImage
 
 data_loader = get_data_loader()
 
@@ -560,12 +559,6 @@ def report_form(df, year_df, helper: HelperClass, variable_loader: VariableLoade
     df_report_subset = df_report  
     year_df_report_subset = year_df_report
     
-    # df_report = st.session_state['df_to_show']
-    # year_df_report = st.session_state['year_df']
-
-    # df_report_subset = st.session_state['df_report']  
-    # year_df_report_subset = st.session_state['year_df_report']
-
     # REPORT GENERATOR
     st.subheader("Generate a PDF report")
     

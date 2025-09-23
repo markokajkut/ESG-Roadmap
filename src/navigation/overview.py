@@ -43,9 +43,6 @@ def overview_show_content():
     ov_plot_5 = st.session_state['plots']['ov_plot_5']
     ov_plot_6 = st.session_state['plots']['ov_plot_6']
 
-    # df = st.session_state['df_to_show']
-    # year_df = st.session_state['year_df']
-
     # REPORT FORM
     with st.sidebar:
         report_form(df, year_df, helper, variable_loader)
@@ -58,7 +55,7 @@ def overview_show_content():
         </h2>
         """
     )
-    #st.subheader("Filter the Data")
+
     df, year_df = helper.filter_data(
         df,
         year_df,

@@ -32,8 +32,9 @@ def suppliers_show_content():
         """
     )
 
-    df = data_loader.load_and_process()
-    year_df = data_loader.get_year_df()
+    df_full = data_loader.load_and_process()
+    df = variable_loader.subset_full_df_by_theme(df_full, EsgTheme.SUPPLIERS.value)
+    year_df = data_loader.get_year_df_theme(EsgTheme.SUPPLIERS.value)
     unique_countries = data_loader.get_unique_countries(theme=EsgTheme.SUPPLIERS.value)
     unique_sectors = data_loader.get_unique_sectors(theme=EsgTheme.SUPPLIERS.value)
 
@@ -61,6 +62,11 @@ def suppliers_show_content():
         unique_sectors
     )
     
+    # UPDATED PLOTS
+    suppliers_plot_1 = visualizer.call_single_theme_companies_plot(df, EsgTheme.SUPPLIERS.value)
+    suppliers_plot_2 = visualizer.call_single_theme_subsectors_plot(df, EsgTheme.SUPPLIERS.value)
+    suppliers_plot_3 = visualizer.plot_years(year_df, f" {EsgTheme.SUPPLIERS.value}")
+
     plots_dict = {
         'suppliers_plot_1': suppliers_plot_1,
         'suppliers_plot_2': suppliers_plot_2,

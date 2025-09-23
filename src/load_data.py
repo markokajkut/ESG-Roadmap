@@ -1,3 +1,4 @@
+import time
 import pandas as pd
 import streamlit as st
 from ast import literal_eval
@@ -18,11 +19,9 @@ class DataLoader:
         Fetches all the data from the provided db view. Returns results as pandas dataframe.
         """
         # Perform query and return results
-        #return self.db_connection.query(f"SELECT * FROM `{self.db_view}`;", ttl="1d", show_spinner=False)
         return self.db_connection.query(f"SELECT * FROM `{self.db_view}`;", ttl=0, show_spinner=False)
     
     @staticmethod
-    # @st.cache_data(show_spinner=False)
     def process_df(df: pd.DataFrame) -> pd.DataFrame:
         """
         Process dataframe that comes from load_all_data method.
@@ -49,24 +48,16 @@ class DataLoader:
         """
         df = _self.load_all_data()
         return _self.process_df(df)
-    
-    # @st.cache_data(show_spinner=False)
-    # def load_dfs(_self) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    #     # FULL DF
-    #     df_full = _self.load_and_process()
-    #     # YEAR DF (UNIQUE ESG TARGET YEARS)
-    #     year_df = _self.get_year_df()
-    #     return df_full, year_df
-    
-    # @st.cache_data(show_spinner=False)
-    # def load_countries_sectors(_self) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    #     # UNIQUE COUNTRIES
-    #     unique_countries = _self.get_unique_countries()
-    #     # UNIQUE SECTORS
-    #     unique_sectors = _self.get_unique_sectors()
-    #     # ESG TARGETS UPLOAD DATE RANGE
-    #     return unique_countries, unique_sectors
 
+    @st.fragment(run_every="2m")
+    def fetch_new_data_periodically(self, status_placeholder):
+        with status_placeholder.status("Fetching New Data...") as status:
+            df_full = self.load_and_process()
+            time.sleep(1)
+            status.update(label="Data Updated!", state="complete")
+            time.sleep(3)
+            status.empty()
+        return df_full
 
     @st.cache_data(show_spinner=False)
     def get_basic_stats(_self) -> Tuple[int, int, int]:
@@ -80,7 +71,6 @@ class DataLoader:
             (SELECT COUNT(DISTINCT `Company`) FROM `{_self.db_view}` WHERE `Company` IS NOT NULL) AS company_count;
         """
         # Perform query
-        #df = self.db_connection.query(query, ttl="1d", show_spinner=False)
         df = _self.db_connection.query(query, ttl=0, show_spinner=False)
         sector_count = df.sector_count.values[0]
         country_count = df.country_count.values[0]
@@ -120,7 +110,6 @@ class DataLoader:
         ORDER BY year DESC;
         """
         # Perform query
-        #return self.db_connection.query(query, ttl="1d", show_spinner=False)
         return _self.db_connection.query(query, ttl=0, show_spinner=False)
 
     @st.cache_data(show_spinner=False)
@@ -156,7 +145,6 @@ class DataLoader:
         WHERE Percentage > 0
         ORDER BY year DESC;
         """
-        #return self.db_connection.query(query, ttl="1d", show_spinner=False)
         return _self.db_connection.query(query, ttl=0, show_spinner=False)
 
     @st.cache_data(show_spinner=False)
@@ -182,7 +170,6 @@ class DataLoader:
             ORDER BY occurrences DESC, Country;
             """
         # Perform query
-        # return self.db_connection.query(query, ttl="1d", show_spinner=False)
         return _self.db_connection.query(query, ttl=0, show_spinner=False)
     
     @st.cache_data(show_spinner=False)
@@ -208,7 +195,6 @@ class DataLoader:
                 GROUP BY sector_name
                 ORDER BY occurrences DESC;
             """
-            # return self.db_connection.query(query, ttl="1d", show_spinner=False)
             return _self.db_connection.query(query, ttl=0, show_spinner=False)
         query = f"""
             SELECT sector_name, COUNT(*) AS occurrences

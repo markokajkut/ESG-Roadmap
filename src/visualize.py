@@ -848,7 +848,7 @@ class Visualizer:
         except:
             return go.Figure()
 
-    @st.cache_data(show_spinner=False)
+    #@st.cache_data(show_spinner=False)
     def get_single_theme_companies_data(_self, df: pd.DataFrame) -> pd.DataFrame:
         """
         Get data, and cache it, for call_single_theme_companies_plot
@@ -872,7 +872,7 @@ class Visualizer:
         except:
             return go.Figure()
     
-    @st.cache_data(show_spinner=False)
+    #@st.cache_data(show_spinner=False)
     def get_single_theme_subsectors_data(_self, df: pd.DataFrame) -> pd.DataFrame:
         """
         Get data, and cache it, for call_single_theme_subsectors_plot

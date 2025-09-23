@@ -32,8 +32,9 @@ def gender_show_content():
         """
     )
 
-    df = data_loader.load_and_process()
-    year_df = data_loader.get_year_df()
+    df_full = data_loader.load_and_process()
+    df = variable_loader.subset_full_df_by_theme(df_full, EsgTheme.GENDER.value)
+    year_df = data_loader.get_year_df_theme(EsgTheme.GENDER.value)
     unique_countries = data_loader.get_unique_countries(theme=EsgTheme.GENDER.value)
     unique_sectors = data_loader.get_unique_sectors(theme=EsgTheme.GENDER.value)
 
@@ -61,6 +62,11 @@ def gender_show_content():
         unique_sectors
     )
     
+    # UPDATED PLOTS
+    gender_plot_1 = visualizer.call_single_theme_companies_plot(df, EsgTheme.GENDER.value)
+    gender_plot_2 = visualizer.call_single_theme_subsectors_plot(df, EsgTheme.GENDER.value)
+    gender_plot_3 = visualizer.plot_years(year_df, f" {EsgTheme.GENDER.value}")
+
     plots_dict = {
         'gender_plot_1': gender_plot_1,
         'gender_plot_2': gender_plot_2,

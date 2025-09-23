@@ -32,8 +32,9 @@ def waste_show_content():
         """
     )
 
-    df = data_loader.load_and_process()
-    year_df = data_loader.get_year_df()
+    df_full = data_loader.load_and_process()
+    df = variable_loader.subset_full_df_by_theme(df_full, EsgTheme.WASTE.value)
+    year_df = data_loader.get_year_df_theme(EsgTheme.WASTE.value)
     unique_countries = data_loader.get_unique_countries(theme=EsgTheme.WASTE.value)
     unique_sectors = data_loader.get_unique_sectors(theme=EsgTheme.WASTE.value)
 
@@ -60,6 +61,11 @@ def waste_show_content():
         unique_countries,
         unique_sectors
     )
+
+    # UPDATED PLOTS
+    waste_plot_1 = visualizer.call_single_theme_companies_plot(df, EsgTheme.WASTE.value)
+    waste_plot_2 = visualizer.call_single_theme_subsectors_plot(df, EsgTheme.WASTE.value)
+    waste_plot_3 = visualizer.plot_years(year_df, f" {EsgTheme.WASTE.value}")
     
     plots_dict = {
         'waste_plot_1': waste_plot_1,
