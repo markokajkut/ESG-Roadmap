@@ -537,9 +537,6 @@ def delete_session_state_vars(*keys) -> None:
 @st.fragment
 def report_form(df, year_df, helper: HelperClass, variable_loader: VariableLoader) -> None:
 
-    # Base step (0%)
-    progress_placeholder.progress(progress, text="Step 1: Countries Selection")
-
     if 'unlock_step_2' not in st.session_state:
         st.session_state['unlock_step_2'] = False
     if 'unlock_step_3' not in st.session_state:
@@ -747,25 +744,25 @@ def report_form(df, year_df, helper: HelperClass, variable_loader: VariableLoade
                         progress_placeholder = st.empty()
                         progress = 0
                         # Base step (0%)
-                        progress_placeholder.progress(progress)
+                        progress_placeholder.progress(progress, text="Generating...")
 
                         # Step 1 (40%)
                         # Prepare plots as PNGs for report
                         report_plots = variable_loader.load_report_elements(df_report_subset, year_df_report_subset)
                         progress = 40
-                        progress_placeholder.progress(progress)
+                        progress_placeholder.progress(progress, text="Generating...")
 
                         # Step 2 (70%)
                         # Initialize report generator
                         report_generator = ReportGenerator(report_plots, filters_dict)
                         progress = 60
-                        progress_placeholder.progress(progress)
+                        progress_placeholder.progress(progress, text="Generating...")
 
                         # Step 3 (100%)
                         # Generate the report
                         pdf_bytes = report_generator.generate_report()
                         progress = 100
-                        progress_placeholder.progress(progress)
+                        progress_placeholder.progress(progress, text="Generating...")
 
                         progress_placeholder.success("Report Ready!")
                         
